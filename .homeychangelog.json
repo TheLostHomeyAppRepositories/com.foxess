@@ -7,5 +7,8 @@
   },
   "1.1.1": {
     "en": "Removed battery alarm. Battery faults are now reported by the problem alarm. Migration improvements."
+  },
+  "1.1.2": {
+    "en": "Fixed the percentage shown on the SoC sliders."
   }
 }
