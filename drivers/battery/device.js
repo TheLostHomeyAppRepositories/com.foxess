@@ -32,6 +32,10 @@ const SOC_CAPS = {
   battery_min_soc_ongrid: 'minSocOnGrid',
 };
 
+// The SoC limit capabilities hold 0-1 (as dim: Homey's slider shows a '%' value x100); the API 0-100.
+const toFraction = (percent) => percent / 100;
+const toPercent = (fraction) => Math.round(fraction * 100);
+
 module.exports = class MyDevice extends CommonDevice {
 
   onReadings({ schedulerOn, socLimits, maxSoc }) {
@@ -47,6 +51,7 @@ module.exports = class MyDevice extends CommonDevice {
 
   async onInit() {
     await super.onInit();
+    await this.migrateSocScale();
     if (this.socLimits) await this.showSocLimits(this.socLimits);
     if (this.maxSoc !== undefined) await this.setCapability('battery_max_soc', this.maxSoc);
     this.registerControlListeners();
@@ -84,19 +89,28 @@ module.exports = class MyDevice extends CommonDevice {
     return value === undefined || value === null || value === '' || !Number.isFinite(Number(value)) ? undefined : Number(value);
   }
 
+  /** Up to v1.1.1 the SoC limit capabilities held 0-100: shown until the first read as 100%. */
+  async migrateSocScale() {
+    for (const cap of Object.keys(SOC_CAPS)) {
+      const value = this.hasCapability(cap) ? this.getCapabilityValue(cap) : null;
+      // eslint-disable-next-line no-await-in-loop
+      if (typeof value === 'number' && value > 1) await this.setCapability(cap, toFraction(value));
+    }
+  }
+
   async showSocLimits(limits) {
     for (const [cap, key] of Object.entries(SOC_CAPS)) {
       // eslint-disable-next-line no-await-in-loop
-      if (limits[key] !== undefined) await this.setCapability(cap, limits[key]);
+      if (limits[key] !== undefined) await this.setCapability(cap, toFraction(limits[key]));
     }
   }
 
   /**
-   * @param {object} values the changed SoC limit capabilities
+   * @param {object} values the changed SoC limit capabilities (0-1)
    */
   async onSocLimits(values) {
     const next = {};
-    for (const [cap, key] of Object.entries(SOC_CAPS)) next[key] = values[cap] ?? this.getCapabilityValue(cap);
+    for (const [cap, key] of Object.entries(SOC_CAPS)) next[key] = toPercent(values[cap] ?? this.getCapabilityValue(cap));
     this.log('SoC limits:', values, '->', next);
     if (!settings.socLimitsValid(next)) throw new Error(this.homey.__('errors.socRange'));
     try {
@@ -113,9 +127,9 @@ module.exports = class MyDevice extends CommonDevice {
     }
   }
 
-  /** The 'Set SoC limits' flow card. */
+  /** The 'Set SoC limits' flow card; its arguments are 0-100, as stored in existing flows. */
   async setSocLimits({ min, ongrid }) {
-    const values = { battery_min_soc: min, battery_min_soc_ongrid: ongrid };
+    const values = { battery_min_soc: toFraction(min), battery_min_soc_ongrid: toFraction(ongrid) };
     await this.onSocLimits(values);
     for (const [cap, value] of Object.entries(values)) {
       // eslint-disable-next-line no-await-in-loop
