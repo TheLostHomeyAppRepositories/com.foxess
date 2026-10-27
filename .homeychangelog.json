@@ -10,5 +10,8 @@
   },
   "1.1.2": {
     "en": "Fixed the percentage shown on the SoC sliders."
+  },
+  "2.0.0": {
+    "en": "Added local Modbus drivers for inverter, battery, meter and EV charger. Solar energy now continues without a jump when its source changes. Minor other fixes and improvements."
   }
 }
