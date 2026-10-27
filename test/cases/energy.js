@@ -188,14 +188,13 @@ module.exports = async (t) => {
     await paired.dev.handleData({ generationPower: 1, PVEnergyTotal: 197, generation: 223 });
     t.eq(paired.store.solarSides.meter_power, 'dc', 'nor does a restart: the side stays as paired');
     t.eq(shown[3].meter_power, 197, 'still the DC counter');
-    paired.store['todayBaseline_meter_power.today'] = { date: '2026-10-04', total: 190 };
     await paired.dev.onRepaired();
     paired.dev.solarSidesDecided = false; // the restart a repair ends with
     await paired.dev.handleData({ generationPower: 1, PVEnergyTotal: 198, generation: 224 });
     t.eq(paired.store.solarSides.meter_power, 'ac', 'a repair decides again: the battery gone moves the yield to AC');
     t.eq(shown[4].meter_power, 224, 'which shows the AC counter');
     t.eq(paired.options.meter_power?.title?.en, 'Solar energy (AC)', 'under its AC title');
-    t.eq(paired.store['todayBaseline_meter_power.today'], undefined, 'and a Homey-timezone today starts again from that counter');
+    t.eq(paired.store.rebase_meter_power, true, 'and the lifetime counter is marked to continue where it was');
     t.eq(paired.store.redecideSolarSides, false, 'once');
     paired.store.deviceDetail = { hasBattery: true };
     paired.dev.solarSidesDecided = false;
@@ -225,4 +224,22 @@ module.exports = async (t) => {
   } finally {
     CommonDevice.prototype.handleData = commonHandleData;
   }
+
+  // --- the lifetime counter never falls, also across a side change ---
+  const counter = makeDevice(['meter_power']);
+  counter.dev.getName = () => 'inverter';
+  const hold = async (reading) => {
+    const values = { meter_power: reading };
+    await counter.dev.holdLifetimeCounters(values);
+    return values.meter_power;
+  };
+  t.eq(await hold(224), 224, 'the first reading passes unchanged');
+  t.eq(await hold(0), undefined, 'a 0 is no reading');
+  t.eq(await hold(225), 225, 'and costs nothing');
+  counter.store.rebase_meter_power = true;
+  t.eq(await hold(199), 225, 'after a side change the other counter continues where it was');
+  t.eq(counter.store.rebase_meter_power, undefined, 'once');
+  t.eq(await hold(200), 226, 'and counts up from there');
+  t.eq(await hold(150), 226, 'a single lower reading is held');
+  t.eq(await hold(201), 227, 'and forgotten when the counter is back');
 };

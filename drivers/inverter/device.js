@@ -44,6 +44,10 @@ module.exports = class MyDevice extends CommonDevice {
     return options;
   }
 
+  lifetimeCounters() {
+    return ['meter_power'];
+  }
+
   /** A repair re-decides the solar sides (e.g. a battery added later). */
   async onRepaired() {
     await this.setStoreValue('redecideSolarSides', true);
@@ -67,9 +71,9 @@ module.exports = class MyDevice extends CommonDevice {
       if (!previous || [...caps].some((cap) => sides[cap] !== previous[cap])) {
         this.log('solar sides decided:', JSON.stringify(previous || {}), '->', JSON.stringify(sides));
         await this.setStoreValue('solarSides', sides);
-        // another counter: rebase the Homey-timezone 'today'
+        // another counter: continue where it was (CommonDevice.holdLifetimeCounters)
         if (previous && sides.meter_power !== previous.meter_power) {
-          await this.unsetStoreValue('todayBaseline_meter_power.today').catch((error) => this.error(error));
+          await this.setStoreValue('rebase_meter_power', true).catch((error) => this.error(error));
         }
       }
       if (!sides.measure_power) return; // retry with the next payload
