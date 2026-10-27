@@ -19,7 +19,7 @@
     {
       "type": "device",
       "name": "device",
-      "filter": "driver_id=inverter&capabilities=active_faults"
+      "filter": "driver_id=inverter|inverter_modbus|charger_modbus&capabilities=active_faults"
     }
   ],
   "tokens": [

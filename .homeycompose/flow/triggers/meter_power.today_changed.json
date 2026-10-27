@@ -19,7 +19,7 @@
     {
       "type": "device",
       "name": "device",
-      "filter": "driver_id=inverter"
+      "filter": "driver_id=inverter|inverter_modbus"
     }
   ],
   "tokens": [

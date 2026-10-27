@@ -10,6 +10,19 @@
       "region": "Región",
       "apiKey": "Clave API",
       "connect": "Conectar"
+    },
+    "deviceName": {
+      "battery_modbus": "Batería",
+      "charger_modbus": "Cargador",
+      "inverter_modbus": "Inversor",
+      "meter_modbus": "Medidor"
+    },
+    "manualEntry": "Manual",
+    "manual": {
+      "connect": "Conectar",
+      "intro": "Asigna primero una dirección IP fija en tu router, para que siga funcionando tras un reinicio.",
+      "title": "Introducir dirección IP",
+      "legend": "Conexión"
     }
   },
   "errors": {
@@ -20,14 +33,88 @@
     "loginFailed": "La clave API no fue aceptada:",
     "controlFailed": "No se pudo cambiar el control de la batería:",
     "noSchedule": "No se encontró ninguna programación propia. Crea una primero en la app FoxCloud en Mode Scheduler.",
-    "socRange": "Los límites de SoC deben ser 10–100 %, con mínimo ≤ mínimo en red.",
+    "socRange": "Los límites de SoC deben ser 10–100 %, con mínimo ≤ mínimo en red ≤ máximo.",
     "settingFailed": "No se pudo cambiar el ajuste:",
     "heatpumpReadOnly": "Solo lectura en esta beta. Cámbialo en la app de FoxESS.",
     "heatpumpPending": "Registro de la bomba de calor aún no aprobado.",
-    "heatpumpRevoked": "Registro de la bomba de calor revocado."
+    "heatpumpRevoked": "Registro de la bomba de calor revocado.",
+    "hostMissing": "No hay dirección IP configurada.",
+    "hostRequired": "Introduce una dirección IP.",
+    "modbusNoData": "No se recibieron datos.",
+    "modbusUnreachable": "Dispositivo no accesible:",
+    "modbusProbeFailed": "Ningún dispositivo compatible respondió en esta dirección.",
+    "modbusWriteFailed": "No se pudo enviar el comando:",
+    "noCarConnected": "No hay ningún coche conectado.",
+    "noChargingSession": "No hay sesión de carga: inicie primero la carga.",
+    "unplugFirst": "Desconecte primero el cable: el cargador solo cambia esto sin cable conectado.",
+    "notSupported": "Este dispositivo no lo admite.",
+    "notPairable": {
+      "battery_modbus": "El inversor respondió, pero no tiene ninguna batería conectada.",
+      "meter_modbus": "El inversor respondió, pero no tiene ningún medidor conectado."
+    },
+    "maxSocReadOnly": "El SoC máximo no se puede cambiar a través de la nube de FoxESS."
   },
   "notifications": {
     "controlOverridden": "**__name__**: un ajuste hecho por Homey se cambió en otro lugar, por ejemplo en FoxCloud o por un proveedor de energía."
   },
-  "migrating": "Migrando dispositivo, espera un momento..."
+  "migrating": "Migrando dispositivo, espera un momento...",
+  "repair": {
+    "manual": {
+      "intro": "Introduce la dirección que usa ahora el dispositivo.",
+      "title": "Cambiar dirección IP"
+    },
+    "current": "actual"
+  },
+  "settings": {
+    "host": "Dirección IP",
+    "port": "Puerto",
+    "unitId": "ID de unidad",
+    "meterConnection": {
+      "0": "Desactivado",
+      "1": "Medidor monofásico",
+      "2": "Transformador de corriente (CT)",
+      "3": "Medidor trifásico"
+    }
+  },
+  "inverterFaults": {
+    "pv_overvoltage": "Tensión de string demasiado alta",
+    "dc_arc": "Fallo de arco CC",
+    "string_reversed": "String invertido",
+    "grid_lost": "Corte de red",
+    "grid_voltage": "Fallo de tensión de red",
+    "grid_frequency": "Fallo de frecuencia de red",
+    "output_overcurrent": "Sobrecorriente de salida",
+    "output_dc": "Componente CC en la corriente de salida",
+    "residual_current": "Fallo de corriente residual",
+    "grounding": "Fallo de puesta a tierra",
+    "insulation": "Baja resistencia de aislamiento",
+    "overtemperature": "Temperatura demasiado alta",
+    "storage_abnormal": "Fallo del almacenamiento",
+    "island": "Funcionamiento en isla",
+    "offgrid_overload": "Sobrecarga de la salida aislada",
+    "fan": "Fallo del ventilador externo",
+    "storage_reversed": "Almacenamiento invertido",
+    "meter_lost": "Contador perdido",
+    "bms_lost": "BMS perdido"
+  },
+  "chargerFaults": {
+    "emergency_stop": "Parada de emergencia",
+    "overvoltage": "Sobretensión",
+    "undervoltage": "Subtensión",
+    "overcurrent": "Sobrecorriente",
+    "port_temperature": "Temperatura del puerto de carga",
+    "pe_grounding": "Puesta a tierra (PE)",
+    "leakage_current": "Corriente de fuga",
+    "frequency": "Frecuencia",
+    "cp": "CP",
+    "connector": "Conector",
+    "ac_contactor": "Contactor AC",
+    "electronic_lock": "Bloqueo electrónico",
+    "breaker": "Disyuntor",
+    "cc": "CC",
+    "external_meter": "Comunicación del contador externo",
+    "metering_chip": "Chip de medición",
+    "ambient_temperature": "Temperatura ambiente",
+    "access_control": "Control de acceso"
+  }
 }

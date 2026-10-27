@@ -33,7 +33,7 @@
     {
       "type": "device",
       "name": "device",
-      "filter": "driver_id=inverter&capabilities=inverter_limit_active"
+      "filter": "driver_id=inverter|battery_modbus&capabilities=inverter_limit_active"
     }
   ]
 }

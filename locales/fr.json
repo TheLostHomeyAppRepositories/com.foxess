@@ -10,6 +10,19 @@
       "region": "Région",
       "apiKey": "Clé API",
       "connect": "Connecter"
+    },
+    "deviceName": {
+      "battery_modbus": "Batterie",
+      "charger_modbus": "Borne de recharge",
+      "inverter_modbus": "Onduleur",
+      "meter_modbus": "Compteur"
+    },
+    "manualEntry": "Manuel",
+    "manual": {
+      "connect": "Connecter",
+      "intro": "Attribuez d'abord une adresse IP fixe dans votre routeur, pour que cela continue de fonctionner après un redémarrage.",
+      "title": "Saisir l'adresse IP",
+      "legend": "Connexion"
     }
   },
   "errors": {
@@ -20,14 +33,88 @@
     "loginFailed": "La clé API n'a pas été acceptée :",
     "controlFailed": "Impossible de modifier le pilotage de la batterie :",
     "noSchedule": "Aucun planning personnel trouvé. Créez-en d'abord un dans l'app FoxCloud sous Mode Scheduler.",
-    "socRange": "Les limites de SoC doivent être de 10 à 100 %, avec minimum ≤ minimum sur réseau.",
+    "socRange": "Les limites de SoC doivent être de 10 à 100 %, avec minimum ≤ minimum sur réseau ≤ maximum.",
     "settingFailed": "Impossible de modifier le réglage :",
     "heatpumpReadOnly": "Lecture seule dans cette bêta. Modifiez-le dans l'app FoxESS.",
     "heatpumpPending": "Enregistrement de la pompe à chaleur pas encore approuvé.",
-    "heatpumpRevoked": "Enregistrement de la pompe à chaleur révoqué."
+    "heatpumpRevoked": "Enregistrement de la pompe à chaleur révoqué.",
+    "hostMissing": "Aucune adresse IP définie.",
+    "hostRequired": "Saisissez une adresse IP.",
+    "modbusNoData": "Aucune donnée reçue.",
+    "modbusUnreachable": "Appareil injoignable :",
+    "modbusProbeFailed": "Aucun appareil compatible n'a répondu à cette adresse.",
+    "modbusWriteFailed": "Impossible d'envoyer la commande :",
+    "noCarConnected": "Aucune voiture branchée.",
+    "noChargingSession": "Aucune session de charge : démarrez d'abord la charge.",
+    "unplugFirst": "Débranchez d'abord le câble : la borne ne modifie ce réglage que sans câble branché.",
+    "notSupported": "Cet appareil ne le prend pas en charge.",
+    "notPairable": {
+      "battery_modbus": "L'onduleur a répondu, mais aucune batterie n'y est raccordée.",
+      "meter_modbus": "L'onduleur a répondu, mais aucun compteur n'y est raccordé."
+    },
+    "maxSocReadOnly": "Le SoC maximal ne peut pas être modifié via le cloud FoxESS."
   },
   "notifications": {
     "controlOverridden": "**__name__** : un réglage fait par Homey a été modifié ailleurs, par exemple dans FoxCloud ou par un fournisseur d'énergie."
   },
-  "migrating": "Migration de l'appareil, veuillez patienter..."
+  "migrating": "Migration de l'appareil, veuillez patienter...",
+  "repair": {
+    "manual": {
+      "intro": "Saisissez l'adresse utilisée actuellement par l'appareil.",
+      "title": "Modifier l'adresse IP"
+    },
+    "current": "actuel"
+  },
+  "settings": {
+    "host": "Adresse IP",
+    "port": "Port",
+    "unitId": "ID d'unité",
+    "meterConnection": {
+      "0": "Désactivé",
+      "1": "Compteur monophasé",
+      "2": "Transformateur de courant (CT)",
+      "3": "Compteur triphasé"
+    }
+  },
+  "inverterFaults": {
+    "pv_overvoltage": "Tension de chaîne trop élevée",
+    "dc_arc": "Défaut d'arc CC",
+    "string_reversed": "Chaîne inversée",
+    "grid_lost": "Panne du réseau",
+    "grid_voltage": "Défaut de tension réseau",
+    "grid_frequency": "Défaut de fréquence réseau",
+    "output_overcurrent": "Surintensité en sortie",
+    "output_dc": "Composante CC du courant de sortie",
+    "residual_current": "Défaut de courant résiduel",
+    "grounding": "Défaut de mise à la terre",
+    "insulation": "Faible résistance d'isolement",
+    "overtemperature": "Température trop élevée",
+    "storage_abnormal": "Défaut du stockage",
+    "island": "Îlotage",
+    "offgrid_overload": "Surcharge de la sortie hors réseau",
+    "fan": "Défaut du ventilateur externe",
+    "storage_reversed": "Stockage inversé",
+    "meter_lost": "Compteur perdu",
+    "bms_lost": "BMS perdu"
+  },
+  "chargerFaults": {
+    "emergency_stop": "Arrêt d'urgence",
+    "overvoltage": "Surtension",
+    "undervoltage": "Sous-tension",
+    "overcurrent": "Surintensité",
+    "port_temperature": "Température du port de charge",
+    "pe_grounding": "Mise à la terre (PE)",
+    "leakage_current": "Courant de fuite",
+    "frequency": "Fréquence",
+    "cp": "CP",
+    "connector": "Connecteur",
+    "ac_contactor": "Contacteur AC",
+    "electronic_lock": "Verrou électronique",
+    "breaker": "Disjoncteur",
+    "cc": "CC",
+    "external_meter": "Communication du compteur externe",
+    "metering_chip": "Puce de mesure",
+    "ambient_temperature": "Température ambiante",
+    "access_control": "Contrôle d'accès"
+  }
 }

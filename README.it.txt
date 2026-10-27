@@ -8,4 +8,6 @@ Dispositivi supportati:
 
 Requisiti: il tuo impianto deve essere in un account FoxCloud. Crea una chiave API in FoxCloud in Profilo utente > Gestione API e inseriscila quando aggiungi un dispositivo.
 
+Connessione locale (Modbus TCP): inverter, batteria, contatore di rete e la wallbox Fox ESS si possono aggiungere anche senza FoxCloud, tramite la rete locale; scegli il dispositivo indicato con «(Modbus)». Si aggiornano ogni pochi secondi. Modbus TCP deve essere attivo sui dispositivi (chiedi al tuo installatore) e Homey deve essere sulla stessa rete. Assegna ai dispositivi un indirizzo IP fisso nel router.
+
 ⚠️ Altri gestori energetici: FoxCloud, il tuo installatore, un fornitore di energia (VPP) o un'altra app possono riprendere da Homey il controllo della batteria e del limite di immissione. Homey mostra allora «Controllo sovrascritto» e lascia loro il controllo finché non modifichi di nuovo un'impostazione. Per controllare la batteria da Homey, assicurati che nient'altro la controlli (chiedi al tuo installatore o fornitore di energia).

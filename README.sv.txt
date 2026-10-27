@@ -8,4 +8,6 @@ Enheter som stöds:
 
 Krav: din anläggning måste finnas i ett FoxCloud-konto. Skapa en API-nyckel i FoxCloud under Användarprofil > API-hantering och ange den när du lägger till en enhet.
 
+Lokal anslutning (Modbus TCP): växelriktaren, batteriet, elmätaren och Fox ESS-laddboxen kan också läggas till utan FoxCloud via ditt lokala nätverk; välj enheten märkt '(Modbus)'. De uppdateras med några sekunders mellanrum. Modbus TCP måste vara aktiverat på enheterna (fråga din installatör) och Homey måste vara på samma nätverk. Ge enheterna en fast IP-adress i din router.
+
 ⚠️ Andra energihanterare: FoxCloud, din installatör, ett energibolag (VPP) eller en annan app kan ta tillbaka styrningen av batteriet och inmatningsgränsen från Homey. Homey visar då 'Styrning överskriven' och lämnar styrningen till dem tills du själv ändrar en inställning igen. Vill du styra batteriet från Homey måste du se till att inget annat styr det (fråga din installatör eller ditt energibolag).

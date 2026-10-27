@@ -8,4 +8,6 @@ Dispositivos compatibles:
 
 Requisitos: tu instalación debe estar en una cuenta de FoxCloud. Crea una clave API en FoxCloud en Perfil de usuario > Gestión de API e introdúcela al añadir un dispositivo.
 
+Conexión local (Modbus TCP): el inversor, la batería, el contador de red y el cargador Fox ESS también se pueden añadir sin FoxCloud, a través de tu red local; elige el dispositivo marcado «(Modbus)». Se actualizan cada pocos segundos. Modbus TCP debe estar activado en los dispositivos (pregunta a tu instalador) y Homey debe estar en la misma red. Asigna a los dispositivos una dirección IP fija en tu router.
+
 ⚠️ Otros gestores de energía: FoxCloud, tu instalador, un proveedor de energía (VPP) u otra aplicación pueden retomar de Homey el control de la batería y del límite de inyección. Homey muestra entonces «Control anulado» y les deja el control hasta que vuelvas a cambiar un ajuste. Para controlar la batería desde Homey, asegúrate de que nada más la controle (pregunta a tu instalador o proveedor de energía).

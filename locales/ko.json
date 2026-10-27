@@ -10,6 +10,19 @@
       "region": "지역",
       "apiKey": "API 키",
       "connect": "연결"
+    },
+    "deviceName": {
+      "battery_modbus": "배터리",
+      "charger_modbus": "충전기",
+      "inverter_modbus": "인버터",
+      "meter_modbus": "계량기"
+    },
+    "manualEntry": "직접 입력",
+    "manual": {
+      "connect": "연결",
+      "intro": "재시작 후에도 작동하도록 라우터에서 장치에 고정 IP 주소를 먼저 지정하세요.",
+      "title": "IP 주소 입력",
+      "legend": "연결"
     }
   },
   "errors": {
@@ -20,14 +33,88 @@
     "loginFailed": "API 키가 승인되지 않았습니다:",
     "controlFailed": "배터리 제어를 변경할 수 없습니다:",
     "noSchedule": "직접 만든 일정이 없습니다. 먼저 FoxCloud 앱의 Mode Scheduler에서 일정을 만드세요.",
-    "socRange": "SoC 한도는 10–100%이며 최소 ≤ 계통 연결 시 최소여야 합니다.",
+    "socRange": "SoC 한도는 10–100%이며 최소 ≤ 계통 연결 시 최소 ≤ 최대여야 합니다.",
     "settingFailed": "설정을 변경할 수 없습니다:",
     "heatpumpReadOnly": "이 베타에서는 읽기 전용입니다. FoxESS 앱에서 변경하세요.",
     "heatpumpPending": "히트 펌프 등록이 아직 승인되지 않았습니다.",
-    "heatpumpRevoked": "히트 펌프 등록이 취소되었습니다."
+    "heatpumpRevoked": "히트 펌프 등록이 취소되었습니다.",
+    "hostMissing": "IP 주소가 설정되지 않았습니다.",
+    "hostRequired": "IP 주소를 입력하세요.",
+    "modbusNoData": "데이터를 받지 못했습니다.",
+    "modbusUnreachable": "장치에 연결할 수 없습니다:",
+    "modbusProbeFailed": "이 주소에서 호환되는 장치가 응답하지 않았습니다.",
+    "modbusWriteFailed": "명령을 보낼 수 없습니다:",
+    "noCarConnected": "연결된 차량이 없습니다.",
+    "noChargingSession": "충전 세션이 없습니다: 먼저 충전을 시작하세요.",
+    "unplugFirst": "먼저 케이블을 분리하세요: 충전기는 케이블이 꽂혀 있지 않을 때만 이를 변경합니다.",
+    "notSupported": "이 장치는 이 기능을 지원하지 않습니다.",
+    "notPairable": {
+      "battery_modbus": "인버터가 응답했지만 연결된 배터리가 없습니다.",
+      "meter_modbus": "인버터가 응답했지만 연결된 계량기가 없습니다."
+    },
+    "maxSocReadOnly": "최대 SoC는 FoxESS 클라우드를 통해 변경할 수 없습니다."
   },
   "notifications": {
     "controlOverridden": "**__name__**: Homey가 지정한 설정이 다른 곳에서 변경되었습니다(예: FoxCloud 또는 에너지 공급업체)."
   },
-  "migrating": "장치를 마이그레이션하는 중입니다. 잠시 기다려 주세요..."
+  "migrating": "장치를 마이그레이션하는 중입니다. 잠시 기다려 주세요...",
+  "repair": {
+    "manual": {
+      "intro": "장치가 현재 사용하는 주소를 입력하세요.",
+      "title": "IP 주소 변경"
+    },
+    "current": "현재"
+  },
+  "settings": {
+    "host": "IP 주소",
+    "port": "포트",
+    "unitId": "유닛 ID",
+    "meterConnection": {
+      "0": "끔",
+      "1": "단상 계량기",
+      "2": "변류기 (CT)",
+      "3": "3상 계량기"
+    }
+  },
+  "inverterFaults": {
+    "pv_overvoltage": "스트링 전압 과다",
+    "dc_arc": "DC 아크 고장",
+    "string_reversed": "스트링 역결선",
+    "grid_lost": "계통 정전",
+    "grid_voltage": "계통 전압 오류",
+    "grid_frequency": "계통 주파수 오류",
+    "output_overcurrent": "출력 과전류",
+    "output_dc": "출력 전류 DC 성분",
+    "residual_current": "누설 전류 오류",
+    "grounding": "접지 오류",
+    "insulation": "절연 저항 낮음",
+    "overtemperature": "온도 과다",
+    "storage_abnormal": "에너지 저장 장치 오류",
+    "island": "단독 운전",
+    "offgrid_overload": "독립 출력 과부하",
+    "fan": "외부 팬 오류",
+    "storage_reversed": "에너지 저장 장치 역결선",
+    "meter_lost": "계량기 통신 끊김",
+    "bms_lost": "BMS 통신 끊김"
+  },
+  "chargerFaults": {
+    "emergency_stop": "비상 정지",
+    "overvoltage": "과전압",
+    "undervoltage": "저전압",
+    "overcurrent": "과전류",
+    "port_temperature": "충전 포트 온도",
+    "pe_grounding": "접지 (PE)",
+    "leakage_current": "누설 전류",
+    "frequency": "주파수",
+    "cp": "CP",
+    "connector": "커넥터",
+    "ac_contactor": "AC 접촉기",
+    "electronic_lock": "전자 잠금",
+    "breaker": "차단기",
+    "cc": "CC",
+    "external_meter": "외부 계량기 통신",
+    "metering_chip": "계량 칩",
+    "ambient_temperature": "주변 온도",
+    "access_control": "접근 제어"
+  }
 }

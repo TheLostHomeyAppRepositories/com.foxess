@@ -10,6 +10,19 @@
       "region": "المنطقة",
       "apiKey": "مفتاح API",
       "connect": "اتصال"
+    },
+    "deviceName": {
+      "battery_modbus": "بطارية",
+      "charger_modbus": "شاحن",
+      "inverter_modbus": "عاكس",
+      "meter_modbus": "عداد"
+    },
+    "manualEntry": "يدويًا",
+    "manual": {
+      "connect": "اتصال",
+      "intro": "امنح الجهاز عنوان IP ثابتًا في جهاز التوجيه أولاً، حتى يستمر في العمل بعد إعادة التشغيل.",
+      "title": "إدخال عنوان IP",
+      "legend": "الاتصال"
     }
   },
   "errors": {
@@ -20,14 +33,88 @@
     "loginFailed": "لم يتم قبول مفتاح API:",
     "controlFailed": "تعذر تغيير التحكم في البطارية:",
     "noSchedule": "لم يتم العثور على جدول خاص بك. أنشئ جدولًا أولًا في تطبيق FoxCloud ضمن Mode Scheduler.",
-    "socRange": "يجب أن تكون حدود الشحن بين 10 و100%، مع الحد الأدنى ≤ الحد الأدنى مع الشبكة.",
+    "socRange": "يجب أن تكون حدود الشحن بين 10 و100%، مع الحد الأدنى ≤ الحد الأدنى مع الشبكة ≤ الحد الأقصى.",
     "settingFailed": "تعذر تغيير الإعداد:",
     "heatpumpReadOnly": "للقراءة فقط في هذا الإصدار التجريبي. غيّره في تطبيق FoxESS.",
     "heatpumpPending": "لم تتم الموافقة على تسجيل المضخة الحرارية بعد.",
-    "heatpumpRevoked": "تم إلغاء تسجيل المضخة الحرارية."
+    "heatpumpRevoked": "تم إلغاء تسجيل المضخة الحرارية.",
+    "hostMissing": "لم يتم تعيين عنوان IP.",
+    "hostRequired": "أدخل عنوان IP.",
+    "modbusNoData": "لم يتم استلام أي بيانات.",
+    "modbusUnreachable": "الجهاز غير قابل للوصول:",
+    "modbusProbeFailed": "لم يستجب أي جهاز متوافق على هذا العنوان.",
+    "modbusWriteFailed": "تعذر إرسال الأمر:",
+    "noCarConnected": "لا توجد سيارة متصلة.",
+    "noChargingSession": "لا توجد جلسة شحن: ابدأ الشحن أولاً.",
+    "unplugFirst": "افصل الكابل أولاً: لا يغيّر الشاحن هذا إلا بدون كابل موصول.",
+    "notSupported": "هذا الجهاز لا يدعم ذلك.",
+    "notPairable": {
+      "battery_modbus": "استجاب العاكس، لكن لا توجد بطارية متصلة به.",
+      "meter_modbus": "استجاب العاكس، لكن لا يوجد عداد متصل به."
+    },
+    "maxSocReadOnly": "لا يمكن تغيير الحد الأقصى لحالة الشحن (SoC) عبر سحابة FoxESS."
   },
   "notifications": {
     "controlOverridden": "**__name__**: تم تغيير إعداد ضبطه Homey من مكان آخر، مثل FoxCloud أو مزود الطاقة."
   },
-  "migrating": "جارٍ ترحيل الجهاز، يرجى الانتظار..."
+  "migrating": "جارٍ ترحيل الجهاز، يرجى الانتظار...",
+  "repair": {
+    "manual": {
+      "intro": "أدخل العنوان الذي يستخدمه الجهاز الآن.",
+      "title": "تغيير عنوان IP"
+    },
+    "current": "الحالي"
+  },
+  "settings": {
+    "host": "عنوان IP",
+    "port": "المنفذ",
+    "unitId": "معرّف الوحدة",
+    "meterConnection": {
+      "0": "إيقاف",
+      "1": "عداد أحادي الطور",
+      "2": "محول تيار (CT)",
+      "3": "عداد ثلاثي الطور"
+    }
+  },
+  "inverterFaults": {
+    "pv_overvoltage": "جهد السلسلة مرتفع جدًا",
+    "dc_arc": "خطأ قوس التيار المستمر",
+    "string_reversed": "سلسلة معكوسة التوصيل",
+    "grid_lost": "انقطاع الشبكة",
+    "grid_voltage": "خطأ في جهد الشبكة",
+    "grid_frequency": "خطأ في تردد الشبكة",
+    "output_overcurrent": "تيار زائد في الخرج",
+    "output_dc": "مركبة تيار مستمر في تيار الخرج",
+    "residual_current": "خطأ في التيار المتبقي",
+    "grounding": "خطأ في التأريض",
+    "insulation": "مقاومة عزل منخفضة",
+    "overtemperature": "درجة الحرارة مرتفعة جدًا",
+    "storage_abnormal": "خطأ في تخزين الطاقة",
+    "island": "تشغيل منعزل",
+    "offgrid_overload": "حمل زائد على خرج خارج الشبكة",
+    "fan": "خطأ في المروحة الخارجية",
+    "storage_reversed": "تخزين الطاقة معكوس التوصيل",
+    "meter_lost": "فقدان العداد",
+    "bms_lost": "فقدان نظام إدارة البطارية"
+  },
+  "chargerFaults": {
+    "emergency_stop": "إيقاف طارئ",
+    "overvoltage": "جهد زائد",
+    "undervoltage": "جهد منخفض",
+    "overcurrent": "تيار زائد",
+    "port_temperature": "حرارة منفذ الشحن",
+    "pe_grounding": "التأريض (PE)",
+    "leakage_current": "تيار تسرب",
+    "frequency": "التردد",
+    "cp": "CP",
+    "connector": "الموصل",
+    "ac_contactor": "موصِّل التيار المتردد",
+    "electronic_lock": "القفل الإلكتروني",
+    "breaker": "قاطع الدائرة",
+    "cc": "CC",
+    "external_meter": "اتصال العداد الخارجي",
+    "metering_chip": "شريحة القياس",
+    "ambient_temperature": "حرارة المحيط",
+    "access_control": "التحكم في الوصول"
+  }
 }

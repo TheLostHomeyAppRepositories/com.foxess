@@ -33,7 +33,7 @@
     {
       "type": "device",
       "name": "device",
-      "filter": "driver_id=inverter&capabilities=export_limit"
+      "filter": "driver_id=inverter|inverter_modbus&capabilities=export_limit"
     },
     {
       "type": "number",

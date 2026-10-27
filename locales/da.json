@@ -10,6 +10,19 @@
       "region": "Region",
       "apiKey": "API-nøgle",
       "connect": "Forbind"
+    },
+    "deviceName": {
+      "battery_modbus": "Batteri",
+      "charger_modbus": "Lader",
+      "inverter_modbus": "Inverter",
+      "meter_modbus": "Måler"
+    },
+    "manualEntry": "Manuelt",
+    "manual": {
+      "connect": "Forbind",
+      "intro": "Giv først enheden en fast IP-adresse i routeren, så den bliver ved med at virke efter en genstart.",
+      "title": "Indtast IP-adresse",
+      "legend": "Forbindelse"
     }
   },
   "errors": {
@@ -20,14 +33,88 @@
     "loginFailed": "API-nøglen blev ikke accepteret:",
     "controlFailed": "Kunne ikke ændre batteristyringen:",
     "noSchedule": "Ingen egen plan fundet. Opret først en i FoxCloud-appen under Mode Scheduler.",
-    "socRange": "SoC-grænser skal være 10–100 %, med minimum ≤ minimum på nettet.",
+    "socRange": "SoC-grænser skal være 10–100 %, med minimum ≤ minimum på nettet ≤ maksimum.",
     "settingFailed": "Kunne ikke ændre indstillingen:",
     "heatpumpReadOnly": "Skrivebeskyttet i denne beta. Skift det i FoxESS-appen.",
     "heatpumpPending": "Registreringen af varmepumpen er endnu ikke godkendt.",
-    "heatpumpRevoked": "Registreringen af varmepumpen er tilbagekaldt."
+    "heatpumpRevoked": "Registreringen af varmepumpen er tilbagekaldt.",
+    "hostMissing": "Ingen IP-adresse angivet.",
+    "hostRequired": "Indtast en IP-adresse.",
+    "modbusNoData": "Ingen data modtaget.",
+    "modbusUnreachable": "Enheden kan ikke nås:",
+    "modbusProbeFailed": "Ingen kompatibel enhed svarede på denne adresse.",
+    "modbusWriteFailed": "Kunne ikke sende kommandoen:",
+    "noCarConnected": "Ingen bil tilsluttet.",
+    "noChargingSession": "Ingen ladesession: start opladningen først.",
+    "unplugFirst": "Tag først kablet ud: laderen ændrer kun dette uden kabel i.",
+    "notSupported": "Denne enhed understøtter det ikke.",
+    "notPairable": {
+      "battery_modbus": "Inverteren svarede, men der er intet batteri tilsluttet.",
+      "meter_modbus": "Inverteren svarede, men der er ingen måler tilsluttet."
+    },
+    "maxSocReadOnly": "Den maksimale SoC kan ikke ændres via FoxESS-skyen."
   },
   "notifications": {
     "controlOverridden": "**__name__**: en indstilling fra Homey blev ændret et andet sted, for eksempel i FoxCloud eller af en energileverandør."
   },
-  "migrating": "Migrerer enhed, vent venligst..."
+  "migrating": "Migrerer enhed, vent venligst...",
+  "repair": {
+    "manual": {
+      "intro": "Indtast den adresse, enheden bruger nu.",
+      "title": "Skift IP-adresse"
+    },
+    "current": "nuværende"
+  },
+  "settings": {
+    "host": "IP-adresse",
+    "port": "Port",
+    "unitId": "Enheds-ID",
+    "meterConnection": {
+      "0": "Fra",
+      "1": "1-faset måler",
+      "2": "Strømtransformer (CT)",
+      "3": "3-faset måler"
+    }
+  },
+  "inverterFaults": {
+    "pv_overvoltage": "Strengspænding for høj",
+    "dc_arc": "DC-lysbuefejl",
+    "string_reversed": "Streng vendt forkert",
+    "grid_lost": "Netudfald",
+    "grid_voltage": "Netspændingsfejl",
+    "grid_frequency": "Netfrekvensfejl",
+    "output_overcurrent": "Overstrøm på udgang",
+    "output_dc": "DC i udgangsstrøm",
+    "residual_current": "Fejlstrømsfejl",
+    "grounding": "Jordingsfejl",
+    "insulation": "Lav isolationsmodstand",
+    "overtemperature": "Temperatur for høj",
+    "storage_abnormal": "Fejl i energilager",
+    "island": "Ødrift",
+    "offgrid_overload": "Overbelastning af off-grid-udgang",
+    "fan": "Fejl i ekstern ventilator",
+    "storage_reversed": "Energilager vendt forkert",
+    "meter_lost": "Måler mistet",
+    "bms_lost": "BMS mistet"
+  },
+  "chargerFaults": {
+    "emergency_stop": "Nødstop",
+    "overvoltage": "Overspænding",
+    "undervoltage": "Underspænding",
+    "overcurrent": "Overstrøm",
+    "port_temperature": "Ladeporttemperatur",
+    "pe_grounding": "Jording (PE)",
+    "leakage_current": "Lækstrøm",
+    "frequency": "Frekvens",
+    "cp": "CP",
+    "connector": "Stik",
+    "ac_contactor": "AC-kontaktor",
+    "electronic_lock": "Elektronisk lås",
+    "breaker": "Afbryder",
+    "cc": "CC",
+    "external_meter": "Kommunikation med ekstern måler",
+    "metering_chip": "Målechip",
+    "ambient_temperature": "Omgivelsestemperatur",
+    "access_control": "Adgangskontrol"
+  }
 }

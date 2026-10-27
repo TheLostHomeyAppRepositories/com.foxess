@@ -8,4 +8,6 @@ Understøttede enheder:
 
 Krav: dit anlæg skal være i en FoxCloud-konto. Opret en API-nøgle i FoxCloud under Brugerprofil > API-administration, og indtast den, når du tilføjer en enhed.
 
+Lokal forbindelse (Modbus TCP): inverteren, batteriet, elmåleren og Fox ESS-ladestanderen kan også tilføjes uden FoxCloud via dit lokale netværk; vælg enheden markeret '(Modbus)'. De opdateres med få sekunders mellemrum. Modbus TCP skal være slået til på enhederne (spørg din installatør), og Homey skal være på samme netværk. Giv enhederne en fast IP-adresse i din router.
+
 ⚠️ Andre energistyringer: FoxCloud, din installatør, en energileverandør (VPP) eller en anden app kan tage styringen af batteriet og leveringsgrænsen tilbage fra Homey. Homey viser så 'Styring overskrevet' og overlader styringen til dem, indtil du selv ændrer en indstilling igen. Vil du styre batteriet fra Homey, skal du sørge for, at intet andet styrer det (spørg din installatør eller energileverandør).

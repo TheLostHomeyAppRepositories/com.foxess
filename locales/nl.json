@@ -10,6 +10,19 @@
       "region": "Regio",
       "apiKey": "API-sleutel",
       "connect": "Verbinden"
+    },
+    "deviceName": {
+      "battery_modbus": "Batterij",
+      "charger_modbus": "Lader",
+      "inverter_modbus": "Omvormer",
+      "meter_modbus": "Meter"
+    },
+    "manualEntry": "Handmatig",
+    "manual": {
+      "connect": "Verbinden",
+      "intro": "Geef het apparaat eerst een vast IP-adres in je router, zodat het na een herstart blijft werken.",
+      "title": "IP-adres invoeren",
+      "legend": "Verbinding"
     }
   },
   "errors": {
@@ -20,14 +33,88 @@
     "loginFailed": "De API-sleutel werd niet geaccepteerd:",
     "controlFailed": "Kon de batterijsturing niet wijzigen:",
     "noSchedule": "Geen eigen schema gevonden. Maak er eerst een in de FoxCloud-app onder Mode Scheduler.",
-    "socRange": "SoC-grenzen moeten 10–100% zijn, met minimum ≤ minimum op net.",
+    "socRange": "SoC-grenzen moeten 10–100% zijn, met minimum ≤ minimum op net ≤ maximum.",
     "settingFailed": "Kon de instelling niet wijzigen:",
     "heatpumpReadOnly": "Alleen-lezen in deze beta. Wijzig het in de FoxESS-app.",
     "heatpumpPending": "Registratie van de warmtepomp nog niet goedgekeurd.",
-    "heatpumpRevoked": "Registratie van de warmtepomp ingetrokken."
+    "heatpumpRevoked": "Registratie van de warmtepomp ingetrokken.",
+    "hostMissing": "Geen IP-adres ingesteld.",
+    "hostRequired": "Voer een IP-adres in.",
+    "modbusNoData": "Geen data ontvangen.",
+    "modbusUnreachable": "Apparaat niet bereikbaar:",
+    "modbusProbeFailed": "Geen compatibel apparaat reageerde op dit adres.",
+    "modbusWriteFailed": "Kon de opdracht niet versturen:",
+    "noCarConnected": "Geen auto aangesloten.",
+    "noChargingSession": "Geen laadsessie: start eerst met laden.",
+    "unplugFirst": "Haal eerst de kabel eruit: de lader wijzigt dit alleen zonder kabel.",
+    "notSupported": "Dit apparaat ondersteunt dat niet.",
+    "notPairable": {
+      "battery_modbus": "De omvormer reageerde, maar er is geen batterij op aangesloten.",
+      "meter_modbus": "De omvormer reageerde, maar er is geen meter op aangesloten."
+    },
+    "maxSocReadOnly": "Het maximale SoC kan niet via de FoxESS-cloud worden gewijzigd."
   },
   "notifications": {
     "controlOverridden": "**__name__**: een instelling van Homey is elders gewijzigd, bijvoorbeeld in FoxCloud of door een energieleverancier."
   },
-  "migrating": "Apparaat wordt bijgewerkt, even geduld…"
+  "migrating": "Apparaat wordt bijgewerkt, even geduld…",
+  "repair": {
+    "manual": {
+      "intro": "Voer het adres in dat het apparaat nu gebruikt.",
+      "title": "IP-adres wijzigen"
+    },
+    "current": "huidig"
+  },
+  "settings": {
+    "host": "IP-adres",
+    "port": "Poort",
+    "unitId": "Unit-ID",
+    "meterConnection": {
+      "0": "Uit",
+      "1": "1-fase meter",
+      "2": "Stroomtransformator (CT)",
+      "3": "3-fase meter"
+    }
+  },
+  "inverterFaults": {
+    "pv_overvoltage": "Stringspanning te hoog",
+    "dc_arc": "DC-boogfout",
+    "string_reversed": "String omgekeerd aangesloten",
+    "grid_lost": "Netuitval",
+    "grid_voltage": "Netspanningsfout",
+    "grid_frequency": "Netfrequentiefout",
+    "output_overcurrent": "Overstroom uitgang",
+    "output_dc": "DC in uitgangsstroom",
+    "residual_current": "Lekstroomfout",
+    "grounding": "Aardingsfout",
+    "insulation": "Lage isolatieweerstand",
+    "overtemperature": "Temperatuur te hoog",
+    "storage_abnormal": "Fout energieopslag",
+    "island": "Eilandbedrijf",
+    "offgrid_overload": "Overbelasting off-grid-uitgang",
+    "fan": "Fout externe ventilator",
+    "storage_reversed": "Energieopslag omgekeerd aangesloten",
+    "meter_lost": "Meter niet bereikbaar",
+    "bms_lost": "BMS niet bereikbaar"
+  },
+  "chargerFaults": {
+    "emergency_stop": "Noodstop",
+    "overvoltage": "Overspanning",
+    "undervoltage": "Onderspanning",
+    "overcurrent": "Overstroom",
+    "port_temperature": "Temperatuur laadpoort",
+    "pe_grounding": "Aarding (PE)",
+    "leakage_current": "Lekstroom",
+    "frequency": "Frequentie",
+    "cp": "CP",
+    "connector": "Stekker",
+    "ac_contactor": "AC-relais",
+    "electronic_lock": "Elektronisch slot",
+    "breaker": "Installatieautomaat",
+    "cc": "CC",
+    "external_meter": "Communicatie externe meter",
+    "metering_chip": "Meetchip",
+    "ambient_temperature": "Omgevingstemperatuur",
+    "access_control": "Toegangscontrole"
+  }
 }

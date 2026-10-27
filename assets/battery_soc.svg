@@ -1,9 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
-  <g fill="#000000">
-    <!-- battery with two limit marks: SoC window -->
-    <path d="M176 48h160v40h48c22 0 40 18 40 40v296c0 22-18 40-40 40H128c-22 0-40-18-40-40V128c0-22 18-40 40-40h48V48zm-48 88v280h256V136H128z"/>
-    <path d="M152 176h208v32H152zM152 352h208v32H152z"/>
-    <path d="M160 240h192v80H160z" opacity="0.5"/>
+  <!-- battery body and terminal, shared by the battery icons -->
+  <rect x="118" y="106" width="276" height="358" rx="40" fill="none" stroke="#000000" stroke-width="36" stroke-linejoin="round"/>
+  <rect x="196" y="40" width="120" height="48" rx="14" fill="#000000"/>
+  <!-- SoC window: the max and min marks with the range between them -->
+  <g fill="none" stroke="#000000" stroke-width="32" stroke-linecap="round">
+    <path d="M176 196h160M176 374h160"/>
+    <path d="M256 250v70"/>
   </g>
+  <path fill="#000000" d="M256 226l34 40h-68zM256 344l34-40h-68z"/>
 </svg>

@@ -10,6 +10,19 @@
       "region": "Region",
       "apiKey": "API-nyckel",
       "connect": "Anslut"
+    },
+    "deviceName": {
+      "battery_modbus": "Batteri",
+      "charger_modbus": "Laddare",
+      "inverter_modbus": "Växelriktare",
+      "meter_modbus": "Mätare"
+    },
+    "manualEntry": "Manuellt",
+    "manual": {
+      "connect": "Anslut",
+      "intro": "Ge enheten en fast IP-adress i routern först, så att den fortsätter fungera efter en omstart.",
+      "title": "Ange IP-adress",
+      "legend": "Anslutning"
     }
   },
   "errors": {
@@ -20,14 +33,88 @@
     "loginFailed": "API-nyckeln godkändes inte:",
     "controlFailed": "Kunde inte ändra batteristyrningen:",
     "noSchedule": "Inget eget schema hittades. Skapa först ett i FoxCloud-appen under Mode Scheduler.",
-    "socRange": "SoC-gränser måste vara 10–100 %, med minimum ≤ minimum mot nätet.",
+    "socRange": "SoC-gränser måste vara 10–100 %, med minimum ≤ minimum mot nätet ≤ maximum.",
     "settingFailed": "Kunde inte ändra inställningen:",
     "heatpumpReadOnly": "Skrivskyddad i denna beta. Ändra det i FoxESS-appen.",
     "heatpumpPending": "Värmepumpens registrering är inte godkänd än.",
-    "heatpumpRevoked": "Värmepumpens registrering har återkallats."
+    "heatpumpRevoked": "Värmepumpens registrering har återkallats.",
+    "hostMissing": "Ingen IP-adress angiven.",
+    "hostRequired": "Ange en IP-adress.",
+    "modbusNoData": "Ingen data mottagen.",
+    "modbusUnreachable": "Enheten kan inte nås:",
+    "modbusProbeFailed": "Ingen kompatibel enhet svarade på den här adressen.",
+    "modbusWriteFailed": "Kunde inte skicka kommandot:",
+    "noCarConnected": "Ingen bil ansluten.",
+    "noChargingSession": "Ingen laddsession: starta laddningen först.",
+    "unplugFirst": "Dra först ur kabeln: laddaren ändrar bara detta utan kabel i.",
+    "notSupported": "Den här enheten stöder inte det.",
+    "notPairable": {
+      "battery_modbus": "Växelriktaren svarade, men inget batteri är anslutet.",
+      "meter_modbus": "Växelriktaren svarade, men ingen mätare är ansluten."
+    },
+    "maxSocReadOnly": "Maximal SoC kan inte ändras via FoxESS-molnet."
   },
   "notifications": {
     "controlOverridden": "**__name__**: en inställning från Homey ändrades någon annanstans, till exempel i FoxCloud eller av ett energibolag."
   },
-  "migrating": "Migrerar enhet, vänta..."
+  "migrating": "Migrerar enhet, vänta...",
+  "repair": {
+    "manual": {
+      "intro": "Ange adressen som enheten använder nu.",
+      "title": "Ändra IP-adress"
+    },
+    "current": "nuvarande"
+  },
+  "settings": {
+    "host": "IP-adress",
+    "port": "Port",
+    "unitId": "Enhets-ID",
+    "meterConnection": {
+      "0": "Av",
+      "1": "1-fasmätare",
+      "2": "Strömtransformator (CT)",
+      "3": "3-fasmätare"
+    }
+  },
+  "inverterFaults": {
+    "pv_overvoltage": "Strängspänning för hög",
+    "dc_arc": "DC-ljusbågsfel",
+    "string_reversed": "Sträng omvänd",
+    "grid_lost": "Nätavbrott",
+    "grid_voltage": "Nätspänningsfel",
+    "grid_frequency": "Nätfrekvensfel",
+    "output_overcurrent": "Överström på utgång",
+    "output_dc": "DC i utgångsström",
+    "residual_current": "Jordfelsström",
+    "grounding": "Jordningsfel",
+    "insulation": "Låg isolationsresistans",
+    "overtemperature": "Temperatur för hög",
+    "storage_abnormal": "Fel i energilager",
+    "island": "Ödrift",
+    "offgrid_overload": "Överbelastning av off-grid-utgång",
+    "fan": "Fel i extern fläkt",
+    "storage_reversed": "Energilager omvänt",
+    "meter_lost": "Mätare förlorad",
+    "bms_lost": "BMS förlorat"
+  },
+  "chargerFaults": {
+    "emergency_stop": "Nödstopp",
+    "overvoltage": "Överspänning",
+    "undervoltage": "Underspänning",
+    "overcurrent": "Överström",
+    "port_temperature": "Laddportstemperatur",
+    "pe_grounding": "Jordning (PE)",
+    "leakage_current": "Läckström",
+    "frequency": "Frekvens",
+    "cp": "CP",
+    "connector": "Kontakt",
+    "ac_contactor": "AC-kontaktor",
+    "electronic_lock": "Elektroniskt lås",
+    "breaker": "Brytare",
+    "cc": "CC",
+    "external_meter": "Kommunikation med extern mätare",
+    "metering_chip": "Mätchip",
+    "ambient_temperature": "Omgivningstemperatur",
+    "access_control": "Åtkomstkontroll"
+  }
 }

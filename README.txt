@@ -8,4 +8,6 @@ Supported devices:
 
 Requirements: your installation must be in a FoxCloud account. Create an API key in FoxCloud under User Profile > API Management, and enter it when you add a device.
 
+Local connection (Modbus TCP): the inverter, battery, grid meter and the Fox ESS EV charger can also be added without FoxCloud, over your local network; choose the device marked '(Modbus)'. These update every few seconds. Modbus TCP must be enabled on the devices (ask your installer), and Homey must be on the same network. Give the devices a fixed IP address in your router.
+
 ⚠️ Other energy managers: FoxCloud, your installer, an energy provider (VPP) or another app can take control of the battery and the export limit back from Homey. Homey then shows 'Control overridden' and leaves control to them until you change a setting again. To control the battery from Homey, make sure nothing else controls it (ask your installer or energy provider).

@@ -10,6 +10,19 @@
       "region": "Region",
       "apiKey": "API-nøkkel",
       "connect": "Koble til"
+    },
+    "deviceName": {
+      "battery_modbus": "Batteri",
+      "charger_modbus": "Lader",
+      "inverter_modbus": "Vekselretter",
+      "meter_modbus": "Måler"
+    },
+    "manualEntry": "Manuelt",
+    "manual": {
+      "connect": "Koble til",
+      "intro": "Gi enheten en fast IP-adresse i ruteren først, slik at den fortsetter å virke etter omstart.",
+      "title": "Skriv inn IP-adresse",
+      "legend": "Tilkobling"
     }
   },
   "errors": {
@@ -20,14 +33,88 @@
     "loginFailed": "API-nøkkelen ble ikke godtatt:",
     "controlFailed": "Kunne ikke endre batteristyringen:",
     "noSchedule": "Fant ingen egen plan. Opprett først en i FoxCloud-appen under Mode Scheduler.",
-    "socRange": "SoC-grenser må være 10–100 %, med minimum ≤ minimum på nettet.",
+    "socRange": "SoC-grenser må være 10–100 %, med minimum ≤ minimum på nettet ≤ maksimum.",
     "settingFailed": "Kunne ikke endre innstillingen:",
     "heatpumpReadOnly": "Kun lesing i denne betaen. Endre det i FoxESS-appen.",
     "heatpumpPending": "Registreringen av varmepumpen er ikke godkjent ennå.",
-    "heatpumpRevoked": "Registreringen av varmepumpen er trukket tilbake."
+    "heatpumpRevoked": "Registreringen av varmepumpen er trukket tilbake.",
+    "hostMissing": "Ingen IP-adresse angitt.",
+    "hostRequired": "Skriv inn en IP-adresse.",
+    "modbusNoData": "Ingen data mottatt.",
+    "modbusUnreachable": "Enheten kan ikke nås:",
+    "modbusProbeFailed": "Ingen kompatibel enhet svarte på denne adressen.",
+    "modbusWriteFailed": "Kunne ikke sende kommandoen:",
+    "noCarConnected": "Ingen bil tilkoblet.",
+    "noChargingSession": "Ingen ladeøkt: start ladingen først.",
+    "unplugFirst": "Trekk ut kabelen først: laderen endrer dette bare uten kabel i.",
+    "notSupported": "Denne enheten støtter ikke det.",
+    "notPairable": {
+      "battery_modbus": "Vekselretteren svarte, men ingen batteri er tilkoblet.",
+      "meter_modbus": "Vekselretteren svarte, men ingen måler er tilkoblet."
+    },
+    "maxSocReadOnly": "Maksimal SoC kan ikke endres via FoxESS-skyen."
   },
   "notifications": {
     "controlOverridden": "**__name__**: en innstilling fra Homey ble endret et annet sted, for eksempel i FoxCloud eller av en energileverandør."
   },
-  "migrating": "Migrerer enhet, vennligst vent..."
+  "migrating": "Migrerer enhet, vennligst vent...",
+  "repair": {
+    "manual": {
+      "intro": "Skriv inn adressen enheten bruker nå.",
+      "title": "Endre IP-adresse"
+    },
+    "current": "nåværende"
+  },
+  "settings": {
+    "host": "IP-adresse",
+    "port": "Port",
+    "unitId": "Enhets-ID",
+    "meterConnection": {
+      "0": "Av",
+      "1": "1-fase måler",
+      "2": "Strømtransformator (CT)",
+      "3": "3-fase måler"
+    }
+  },
+  "inverterFaults": {
+    "pv_overvoltage": "Strengspenning for høy",
+    "dc_arc": "DC-lysbuefeil",
+    "string_reversed": "Streng snudd",
+    "grid_lost": "Nettbrudd",
+    "grid_voltage": "Nettspenningsfeil",
+    "grid_frequency": "Nettfrekvensfeil",
+    "output_overcurrent": "Overstrøm på utgang",
+    "output_dc": "DC i utgangsstrøm",
+    "residual_current": "Jordfeilstrøm",
+    "grounding": "Jordingsfeil",
+    "insulation": "Lav isolasjonsmotstand",
+    "overtemperature": "Temperatur for høy",
+    "storage_abnormal": "Feil i energilager",
+    "island": "Øydrift",
+    "offgrid_overload": "Overbelastning av off-grid-utgang",
+    "fan": "Feil i ekstern vifte",
+    "storage_reversed": "Energilager snudd",
+    "meter_lost": "Måler mistet",
+    "bms_lost": "BMS mistet"
+  },
+  "chargerFaults": {
+    "emergency_stop": "Nødstopp",
+    "overvoltage": "Overspenning",
+    "undervoltage": "Underspenning",
+    "overcurrent": "Overstrøm",
+    "port_temperature": "Ladeporttemperatur",
+    "pe_grounding": "Jording (PE)",
+    "leakage_current": "Lekkasjestrøm",
+    "frequency": "Frekvens",
+    "cp": "CP",
+    "connector": "Kontakt",
+    "ac_contactor": "AC-kontaktor",
+    "electronic_lock": "Elektronisk lås",
+    "breaker": "Bryter",
+    "cc": "CC",
+    "external_meter": "Kommunikasjon med ekstern måler",
+    "metering_chip": "Målebrikke",
+    "ambient_temperature": "Omgivelsestemperatur",
+    "access_control": "Tilgangskontroll"
+  }
 }

@@ -10,6 +10,19 @@
       "region": "Region",
       "apiKey": "Klucz API",
       "connect": "Połącz"
+    },
+    "deviceName": {
+      "battery_modbus": "Akumulator",
+      "charger_modbus": "Ładowarka",
+      "inverter_modbus": "Inwerter",
+      "meter_modbus": "Licznik"
+    },
+    "manualEntry": "Ręcznie",
+    "manual": {
+      "connect": "Połącz",
+      "intro": "Najpierw przypisz urządzeniu stały adres IP w routerze, aby działało po restarcie.",
+      "title": "Wpisz adres IP",
+      "legend": "Połączenie"
     }
   },
   "errors": {
@@ -20,14 +33,88 @@
     "loginFailed": "Klucz API nie został zaakceptowany:",
     "controlFailed": "Nie można zmienić sterowania baterią:",
     "noSchedule": "Nie znaleziono własnego harmonogramu. Najpierw utwórz go w aplikacji FoxCloud w Mode Scheduler.",
-    "socRange": "Limity SoC muszą wynosić 10–100%, przy czym minimum ≤ minimum przy sieci.",
+    "socRange": "Limity SoC muszą wynosić 10–100%, przy czym minimum ≤ minimum przy sieci ≤ maksimum.",
     "settingFailed": "Nie udało się zmienić ustawienia:",
     "heatpumpReadOnly": "W tej becie tylko do odczytu. Zmień to w aplikacji FoxESS.",
     "heatpumpPending": "Rejestracja pompy ciepła nie została jeszcze zatwierdzona.",
-    "heatpumpRevoked": "Rejestracja pompy ciepła została cofnięta."
+    "heatpumpRevoked": "Rejestracja pompy ciepła została cofnięta.",
+    "hostMissing": "Nie ustawiono adresu IP.",
+    "hostRequired": "Wpisz adres IP.",
+    "modbusNoData": "Nie otrzymano danych.",
+    "modbusUnreachable": "Urządzenie nieosiągalne:",
+    "modbusProbeFailed": "Pod tym adresem nie odpowiedziało żadne zgodne urządzenie.",
+    "modbusWriteFailed": "Nie udało się wysłać polecenia:",
+    "noCarConnected": "Brak podłączonego samochodu.",
+    "noChargingSession": "Brak sesji ładowania: najpierw rozpocznij ładowanie.",
+    "unplugFirst": "Najpierw odłącz kabel: ładowarka zmienia to tylko bez podłączonego kabla.",
+    "notSupported": "To urządzenie tego nie obsługuje.",
+    "notPairable": {
+      "battery_modbus": "Falownik odpowiedział, ale nie jest do niego podłączony akumulator.",
+      "meter_modbus": "Falownik odpowiedział, ale nie jest do niego podłączony licznik."
+    },
+    "maxSocReadOnly": "Maksymalnego SoC nie można zmienić przez chmurę FoxESS."
   },
   "notifications": {
     "controlOverridden": "**__name__**: ustawienie wprowadzone przez Homey zostało zmienione gdzie indziej, na przykład w FoxCloud lub przez dostawcę energii."
   },
-  "migrating": "Migracja urządzenia, proszę czekać..."
+  "migrating": "Migracja urządzenia, proszę czekać...",
+  "repair": {
+    "manual": {
+      "intro": "Wpisz adres, którego urządzenie używa teraz.",
+      "title": "Zmień adres IP"
+    },
+    "current": "bieżące"
+  },
+  "settings": {
+    "host": "Adres IP",
+    "port": "Port",
+    "unitId": "ID jednostki",
+    "meterConnection": {
+      "0": "Wyłączony",
+      "1": "Licznik 1-fazowy",
+      "2": "Przekładnik prądowy (CT)",
+      "3": "Licznik 3-fazowy"
+    }
+  },
+  "inverterFaults": {
+    "pv_overvoltage": "Za wysokie napięcie stringu",
+    "dc_arc": "Łuk elektryczny DC",
+    "string_reversed": "Odwrócony string",
+    "grid_lost": "Zanik sieci",
+    "grid_voltage": "Błąd napięcia sieci",
+    "grid_frequency": "Błąd częstotliwości sieci",
+    "output_overcurrent": "Przetężenie wyjścia",
+    "output_dc": "Składowa DC prądu wyjściowego",
+    "residual_current": "Błąd prądu upływu",
+    "grounding": "Błąd uziemienia",
+    "insulation": "Niska rezystancja izolacji",
+    "overtemperature": "Za wysoka temperatura",
+    "storage_abnormal": "Błąd magazynu energii",
+    "island": "Praca wyspowa",
+    "offgrid_overload": "Przeciążenie wyjścia off-grid",
+    "fan": "Błąd wentylatora zewnętrznego",
+    "storage_reversed": "Odwrócony magazyn energii",
+    "meter_lost": "Utracono licznik",
+    "bms_lost": "Utracono BMS"
+  },
+  "chargerFaults": {
+    "emergency_stop": "Wyłącznik awaryjny",
+    "overvoltage": "Przepięcie",
+    "undervoltage": "Zbyt niskie napięcie",
+    "overcurrent": "Przetężenie",
+    "port_temperature": "Temperatura gniazda ładowania",
+    "pe_grounding": "Uziemienie (PE)",
+    "leakage_current": "Prąd upływu",
+    "frequency": "Częstotliwość",
+    "cp": "CP",
+    "connector": "Złącze",
+    "ac_contactor": "Stycznik AC",
+    "electronic_lock": "Blokada elektroniczna",
+    "breaker": "Wyłącznik",
+    "cc": "CC",
+    "external_meter": "Komunikacja licznika zewnętrznego",
+    "metering_chip": "Układ pomiarowy",
+    "ambient_temperature": "Temperatura otoczenia",
+    "access_control": "Kontrola dostępu"
+  }
 }

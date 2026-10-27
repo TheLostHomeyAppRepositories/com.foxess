@@ -33,7 +33,7 @@
     {
       "type": "device",
       "name": "device",
-      "filter": "driver_id=battery&capabilities=battery_min_soc"
+      "filter": "driver_id=battery|battery_modbus&capabilities=battery_min_soc"
     },
     {
       "type": "range",

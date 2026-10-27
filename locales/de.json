@@ -10,6 +10,19 @@
       "region": "Region",
       "apiKey": "API-Schlüssel",
       "connect": "Verbinden"
+    },
+    "deviceName": {
+      "battery_modbus": "Batterie",
+      "charger_modbus": "Ladestation",
+      "inverter_modbus": "Wechselrichter",
+      "meter_modbus": "Zähler"
+    },
+    "manualEntry": "Manuell",
+    "manual": {
+      "connect": "Verbinden",
+      "intro": "Vergib im Router zuerst eine feste IP-Adresse, damit es nach einem Neustart weiter funktioniert.",
+      "title": "IP-Adresse eingeben",
+      "legend": "Verbindung"
     }
   },
   "errors": {
@@ -20,14 +33,88 @@
     "loginFailed": "Der API-Schlüssel wurde nicht akzeptiert:",
     "controlFailed": "Batteriesteuerung konnte nicht geändert werden:",
     "noSchedule": "Kein eigener Zeitplan gefunden. Lege zuerst einen in der FoxCloud-App unter Mode Scheduler an.",
-    "socRange": "SoC-Grenzen müssen 10–100 % sein, mit Minimum ≤ Minimum am Netz.",
+    "socRange": "SoC-Grenzen müssen 10–100 % sein, mit Minimum ≤ Minimum am Netz ≤ Maximum.",
     "settingFailed": "Die Einstellung konnte nicht geändert werden:",
     "heatpumpReadOnly": "In dieser Beta nur lesbar. Ändere es in der FoxESS-App.",
     "heatpumpPending": "Registrierung der Wärmepumpe noch nicht genehmigt.",
-    "heatpumpRevoked": "Registrierung der Wärmepumpe widerrufen."
+    "heatpumpRevoked": "Registrierung der Wärmepumpe widerrufen.",
+    "hostMissing": "Keine IP-Adresse eingestellt.",
+    "hostRequired": "Gib eine IP-Adresse ein.",
+    "modbusNoData": "Keine Daten empfangen.",
+    "modbusUnreachable": "Gerät nicht erreichbar:",
+    "modbusProbeFailed": "Unter dieser Adresse hat kein kompatibles Gerät geantwortet.",
+    "modbusWriteFailed": "Befehl konnte nicht gesendet werden:",
+    "noCarConnected": "Kein Auto angeschlossen.",
+    "noChargingSession": "Kein Ladevorgang: zuerst das Laden starten.",
+    "unplugFirst": "Zuerst das Kabel abziehen: Die Ladestation ändert dies nur ohne eingestecktes Kabel.",
+    "notSupported": "Dieses Gerät unterstützt das nicht.",
+    "notPairable": {
+      "battery_modbus": "Der Wechselrichter hat geantwortet, aber es ist keine Batterie angeschlossen.",
+      "meter_modbus": "Der Wechselrichter hat geantwortet, aber es ist kein Zähler angeschlossen."
+    },
+    "maxSocReadOnly": "Der maximale SoC kann nicht über die FoxESS-Cloud geändert werden."
   },
   "notifications": {
     "controlOverridden": "**__name__**: Eine Einstellung von Homey wurde anderswo geändert, zum Beispiel in FoxCloud oder von einem Energieversorger."
   },
-  "migrating": "Gerät wird aktualisiert, bitte warten…"
+  "migrating": "Gerät wird aktualisiert, bitte warten…",
+  "repair": {
+    "manual": {
+      "intro": "Gib die Adresse ein, die das Gerät jetzt verwendet.",
+      "title": "IP-Adresse ändern"
+    },
+    "current": "aktuell"
+  },
+  "settings": {
+    "host": "IP-Adresse",
+    "port": "Port",
+    "unitId": "Unit-ID",
+    "meterConnection": {
+      "0": "Aus",
+      "1": "1-Phasen-Zähler",
+      "2": "Stromwandler (CT)",
+      "3": "3-Phasen-Zähler"
+    }
+  },
+  "inverterFaults": {
+    "pv_overvoltage": "Strangspannung zu hoch",
+    "dc_arc": "DC-Lichtbogenfehler",
+    "string_reversed": "String verpolt",
+    "grid_lost": "Netzausfall",
+    "grid_voltage": "Netzspannungsfehler",
+    "grid_frequency": "Netzfrequenzfehler",
+    "output_overcurrent": "Ausgangsüberstrom",
+    "output_dc": "DC-Anteil im Ausgangsstrom",
+    "residual_current": "Fehlerstromfehler",
+    "grounding": "Erdungsfehler",
+    "insulation": "Niedriger Isolationswiderstand",
+    "overtemperature": "Temperatur zu hoch",
+    "storage_abnormal": "Fehler Energiespeicher",
+    "island": "Inselbildung",
+    "offgrid_overload": "Überlast Inselausgang",
+    "fan": "Fehler externer Lüfter",
+    "storage_reversed": "Energiespeicher verpolt",
+    "meter_lost": "Zähler nicht erreichbar",
+    "bms_lost": "BMS nicht erreichbar"
+  },
+  "chargerFaults": {
+    "emergency_stop": "Not-Aus",
+    "overvoltage": "Überspannung",
+    "undervoltage": "Unterspannung",
+    "overcurrent": "Überstrom",
+    "port_temperature": "Temperatur Ladeanschluss",
+    "pe_grounding": "Schutzleiter (PE)",
+    "leakage_current": "Fehlerstrom",
+    "frequency": "Frequenz",
+    "cp": "CP",
+    "connector": "Stecker",
+    "ac_contactor": "AC-Schütz",
+    "electronic_lock": "Elektronische Verriegelung",
+    "breaker": "Leitungsschutzschalter",
+    "cc": "CC",
+    "external_meter": "Kommunikation externer Zähler",
+    "metering_chip": "Messchip",
+    "ambient_temperature": "Umgebungstemperatur",
+    "access_control": "Zugangskontrolle"
+  }
 }

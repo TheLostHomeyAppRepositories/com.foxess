@@ -1,0 +1,72 @@
+[
+  {
+    "type": "group",
+    "label": {
+      "en": "Connection",
+      "nl": "Verbinding",
+      "de": "Verbindung",
+      "fr": "Connexion",
+      "es": "Conexión",
+      "it": "Connessione",
+      "da": "Forbindelse",
+      "sv": "Anslutning",
+      "no": "Tilkobling",
+      "pl": "Połączenie",
+      "ru": "Подключение",
+      "ar": "الاتصال",
+      "ko": "연결"
+    },
+    "children": [
+      {
+        "$extends": "modbusHost"
+      },
+      {
+        "$extends": "modbusPort"
+      },
+      {
+        "$extends": "modbusFollowMdns"
+      },
+      {
+        "$extends": "modbusMdnsName"
+      },
+      {
+        "$extends": "modbusPollInterval"
+      }
+    ]
+  },
+  {
+    "type": "group",
+    "label": {
+      "en": "Device information",
+      "nl": "Apparaatinformatie",
+      "de": "Geräteinformationen",
+      "fr": "Informations de l'appareil",
+      "es": "Información del dispositivo",
+      "it": "Informazioni dispositivo",
+      "da": "Enhedsinformation",
+      "sv": "Enhetsinformation",
+      "no": "Enhetsinformasjon",
+      "pl": "Informacje o urządzeniu",
+      "ru": "Информация об устройстве",
+      "ar": "معلومات الجهاز",
+      "ko": "장치 정보"
+    },
+    "children": [
+      {
+        "$extends": "energyManager"
+      },
+      {
+        "$extends": "modbusDeviceModel"
+      },
+      {
+        "$extends": "modbusDeviceSn"
+      },
+      {
+        "$extends": "modbusManufacturer"
+      },
+      {
+        "$extends": "modbusFirmware"
+      }
+    ]
+  }
+]

@@ -27,12 +27,14 @@ const { CONTROL_POLL_EVERY_N_TICKS } = require('../../lib/foxEssConstants');
 const CONTROL_CAPS = ['target_power', 'target_power_mode'];
 
 // capability -> battery/soc key. battery_max_soc is read-only: a MaxSoc write was ignored (2026-10-04).
+// It is a slider all the same: the Modbus battery sets it, and a capability has one definition per app.
 const SOC_CAPS = {
   battery_min_soc: 'minSoc',
   battery_min_soc_ongrid: 'minSocOnGrid',
 };
 
 // The SoC limit capabilities hold 0-1 (as dim: Homey's slider shows a '%' value x100); the API 0-100.
+const SOC_SCALE_CAPS = [...Object.keys(SOC_CAPS), 'battery_max_soc'];
 const toFraction = (percent) => percent / 100;
 const toPercent = (fraction) => Math.round(fraction * 100);
 
@@ -53,7 +55,7 @@ module.exports = class MyDevice extends CommonDevice {
     await super.onInit();
     await this.migrateSocScale();
     if (this.socLimits) await this.showSocLimits(this.socLimits);
-    if (this.maxSoc !== undefined) await this.setCapability('battery_max_soc', this.maxSoc);
+    if (this.maxSoc !== undefined) await this.setCapability('battery_max_soc', toFraction(this.maxSoc));
     this.registerControlListeners();
   }
 
@@ -69,6 +71,12 @@ module.exports = class MyDevice extends CommonDevice {
       const caps = Object.keys(SOC_CAPS).filter((cap) => this.hasCapability(cap));
       this.registerMultipleCapabilityListener(caps, (values) => this.onSocLimits(values), 500);
       this.socListenerSet = true;
+    }
+    if (!this.maxSocListenerSet && this.hasCapability('battery_max_soc')) {
+      this.registerCapabilityListener('battery_max_soc', async () => {
+        throw new Error(this.homey.__('errors.maxSocReadOnly'));
+      });
+      this.maxSocListenerSet = true;
     }
   }
 
@@ -89,9 +97,9 @@ module.exports = class MyDevice extends CommonDevice {
     return value === undefined || value === null || value === '' || !Number.isFinite(Number(value)) ? undefined : Number(value);
   }
 
-  /** Up to v1.1.1 the SoC limit capabilities held 0-100: shown until the first read as 100%. */
+  /** The SoC capabilities held 0-100 (limits up to v1.1.1, max up to v1.1.2): shown until the first read as 100%. */
   async migrateSocScale() {
-    for (const cap of Object.keys(SOC_CAPS)) {
+    for (const cap of SOC_SCALE_CAPS) {
       const value = this.hasCapability(cap) ? this.getCapabilityValue(cap) : null;
       // eslint-disable-next-line no-await-in-loop
       if (typeof value === 'number' && value > 1) await this.setCapability(cap, toFraction(value));
@@ -268,7 +276,7 @@ module.exports = class MyDevice extends CommonDevice {
     }
     if (this.hasCapability('battery_max_soc') && this.settingsDue(options)) {
       await this.readMaxSoc()
-        .then((value) => this.setCapability('battery_max_soc', value))
+        .then((value) => this.setCapability('battery_max_soc', value === undefined ? undefined : toFraction(value)))
         .catch((error) => this.error('max SoC failed:', error.message || error));
     }
     if (!this.hasCapability('target_power_mode')) return common;

@@ -10,6 +10,19 @@
       "region": "Region",
       "apiKey": "API key",
       "connect": "Connect"
+    },
+    "deviceName": {
+      "battery_modbus": "Battery",
+      "charger_modbus": "Charger",
+      "inverter_modbus": "Inverter",
+      "meter_modbus": "Meter"
+    },
+    "manualEntry": "Manual entry",
+    "manual": {
+      "connect": "Connect",
+      "intro": "Give the device a fixed IP address in your router first, so it keeps working after a restart.",
+      "title": "Enter IP address",
+      "legend": "Connection"
     }
   },
   "errors": {
@@ -20,14 +33,88 @@
     "loginFailed": "The API key was not accepted:",
     "controlFailed": "Could not change the battery control:",
     "noSchedule": "No schedule of your own found. Create one in the FoxCloud app under Mode Scheduler first.",
-    "socRange": "SoC limits must be 10–100%, with minimum ≤ minimum on grid.",
+    "socRange": "SoC limits must be 10–100%, with minimum ≤ minimum on grid ≤ maximum.",
     "settingFailed": "Could not change the setting:",
     "heatpumpReadOnly": "Read-only in this beta. Change it in the FoxESS app.",
     "heatpumpPending": "Heat pump registration not approved yet.",
-    "heatpumpRevoked": "Heat pump registration revoked."
+    "heatpumpRevoked": "Heat pump registration revoked.",
+    "hostMissing": "No IP address set.",
+    "hostRequired": "Enter an IP address.",
+    "modbusNoData": "No data received.",
+    "modbusUnreachable": "Device not reachable:",
+    "modbusProbeFailed": "No compatible device answered at this address.",
+    "modbusWriteFailed": "Could not send the command:",
+    "noCarConnected": "No car connected.",
+    "noChargingSession": "No charging session: start charging first.",
+    "unplugFirst": "Unplug the cable first: the charger only changes this without a cable in it.",
+    "notSupported": "This device does not support that.",
+    "notPairable": {
+      "battery_modbus": "The inverter answered, but no battery is connected to it.",
+      "meter_modbus": "The inverter answered, but no meter is connected to it."
+    },
+    "maxSocReadOnly": "The maximum SoC cannot be changed through the FoxESS cloud."
   },
   "notifications": {
     "controlOverridden": "**__name__**: a setting Homey made was changed elsewhere, for example in FoxCloud or by an energy provider."
   },
-  "migrating": "Migrating device, please wait..."
+  "migrating": "Migrating device, please wait...",
+  "repair": {
+    "manual": {
+      "intro": "Enter the address the device uses now.",
+      "title": "Change IP address"
+    },
+    "current": "current"
+  },
+  "settings": {
+    "host": "IP address",
+    "port": "Port",
+    "unitId": "Unit ID",
+    "meterConnection": {
+      "0": "Off",
+      "1": "1-phase meter",
+      "2": "Current transformer (CT)",
+      "3": "3-phase meter"
+    }
+  },
+  "inverterFaults": {
+    "pv_overvoltage": "String voltage too high",
+    "dc_arc": "DC arc fault",
+    "string_reversed": "String reversed",
+    "grid_lost": "Grid outage",
+    "grid_voltage": "Grid voltage fault",
+    "grid_frequency": "Grid frequency fault",
+    "output_overcurrent": "Output overcurrent",
+    "output_dc": "DC in output current",
+    "residual_current": "Residual current fault",
+    "grounding": "Grounding fault",
+    "insulation": "Low insulation resistance",
+    "overtemperature": "Temperature too high",
+    "storage_abnormal": "Energy storage fault",
+    "island": "Islanding",
+    "offgrid_overload": "Off-grid output overload",
+    "fan": "External fan fault",
+    "storage_reversed": "Energy storage reversed",
+    "meter_lost": "Meter lost",
+    "bms_lost": "BMS lost"
+  },
+  "chargerFaults": {
+    "emergency_stop": "Emergency stop",
+    "overvoltage": "Overvoltage",
+    "undervoltage": "Undervoltage",
+    "overcurrent": "Overcurrent",
+    "port_temperature": "Charging port temperature",
+    "pe_grounding": "Earthing (PE)",
+    "leakage_current": "Leakage current",
+    "frequency": "Frequency",
+    "cp": "CP",
+    "connector": "Connector",
+    "ac_contactor": "AC contactor",
+    "electronic_lock": "Electronic lock",
+    "breaker": "Circuit breaker",
+    "cc": "CC",
+    "external_meter": "External meter communication",
+    "metering_chip": "Metering chip",
+    "ambient_temperature": "Ambient temperature",
+    "access_control": "Access control"
+  }
 }

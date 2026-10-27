@@ -18,7 +18,7 @@
     {
       "type": "device",
       "name": "device",
-      "filter": "driver_id=meter&capabilities=measure_power.load"
+      "filter": "driver_id=meter|inverter_modbus&capabilities=measure_power.load"
     }
   ],
   "tokens": [

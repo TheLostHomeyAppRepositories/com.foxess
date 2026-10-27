@@ -29,6 +29,8 @@ const {
   PERIOD_MS, MARGIN_MS, tickPhase, adaptMargin, delayToNextTick,
 } = require('./lib/foxEssTiming');
 const capture = require('./lib/foxEssCapture');
+const ModbusPool = require('./lib/ModbusPool');
+const { pollEvent: MODBUS_POLL_EVENT } = require('./lib/modbusBrand');
 
 module.exports = class FoxEssApp extends Homey.App {
 
@@ -37,6 +39,8 @@ module.exports = class FoxEssApp extends Homey.App {
     this.snapshots = new Map(); // inverter SN -> epoch ms of its latest cloud snapshot
     this.tickPhaseMs = 0; // poll tick position within the period (lib/foxEssTiming.js)
     this.tickMarginMs = MARGIN_MS;
+    // the local Modbus devices on one inverter share its Modbus TCP connection
+    this.pool = new ModbusPool();
     this.registerFlowListeners();
     capture.arm('app start', { force: true });
     this.startPolling();
@@ -86,7 +90,7 @@ module.exports = class FoxEssApp extends Homey.App {
       .registerRunListener(async ({ device, status }) => device.getCapabilityValue('running_state') === status);
 
     // Homey makes no "is on" condition for boolean sub- and custom capabilities
-    for (const capability of ['alarm_generic.control', 'inverter_limit_active']) {
+    for (const capability of ['alarm_generic.control', 'inverter_limit_active', 'locked.charger']) {
       this.homey.flow.getConditionCard(`${capability}_is`)
         .registerRunListener(async ({ device }) => device.getCapabilityValue(capability) === true);
     }
@@ -101,6 +105,7 @@ module.exports = class FoxEssApp extends Homey.App {
       .registerRunListener(async () => {
         this.log('force_poll: requesting an immediate update of all devices');
         this.homey.emit(POLL_EVENT, { force: true });
+        this.homey.emit(MODBUS_POLL_EVENT);
         return true;
       });
   }
@@ -166,6 +171,7 @@ module.exports = class FoxEssApp extends Homey.App {
   }
 
   async onUninit() {
+    // the pool is left to the Modbus devices: their onUninit still hands control back through it
     if (this._everyXminutesTimeoutId) this.homey.clearTimeout(this._everyXminutesTimeoutId);
   }
 

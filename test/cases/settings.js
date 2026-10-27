@@ -29,7 +29,7 @@ module.exports = async (t) => {
   // --- SoC limit capabilities hold 0-1 (Homey's '%' slider shows x100), the API 0-100 ---
   fixtures.installHomeyStub();
   const Battery = fixtures.app('drivers/battery/device.js');
-  const values = { battery_min_soc: 15, battery_min_soc_ongrid: 20 }; // as stored up to v1.1.1
+  const values = { battery_min_soc: 15, battery_min_soc_ongrid: 20, battery_max_soc: 90 }; // as stored up to v1.1.1 / v1.1.2
   const sent = [];
   const dev = Object.create(Battery.prototype);
   Object.assign(dev, {
@@ -51,7 +51,7 @@ module.exports = async (t) => {
     },
   });
   await dev.migrateSocScale();
-  t.eq(`${values.battery_min_soc} ${values.battery_min_soc_ongrid}`, '0.15 0.2', 'values stored as 0-100 become 0-1');
+  t.eq(`${values.battery_min_soc} ${values.battery_min_soc_ongrid} ${values.battery_max_soc}`, '0.15 0.2 0.9', 'values stored as 0-100 become 0-1');
   await dev.migrateSocScale();
   t.eq(values.battery_min_soc, 0.15, 'and only once');
   await dev.showSocLimits({ minSoc: 12, minSocOnGrid: 30 });

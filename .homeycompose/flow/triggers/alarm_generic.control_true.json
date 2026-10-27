@@ -19,7 +19,7 @@
     {
       "type": "device",
       "name": "device",
-      "filter": "driver_id=battery|inverter&capabilities=alarm_generic.control"
+      "filter": "driver_id=battery|inverter|battery_modbus|inverter_modbus|charger_modbus&capabilities=alarm_generic.control"
     }
   ]
 }

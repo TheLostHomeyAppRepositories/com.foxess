@@ -33,7 +33,7 @@
     {
       "type": "device",
       "name": "device",
-      "filter": "driver_id=inverter&capabilities=running_state"
+      "filter": "driver_id=inverter|inverter_modbus&capabilities=running_state"
     },
     {
       "type": "dropdown",
