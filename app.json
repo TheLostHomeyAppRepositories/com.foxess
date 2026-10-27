@@ -706,7 +706,7 @@
           {
             "type": "device",
             "name": "device",
-            "filter": "driver_id=meter|meter_modbus|inverter_modbus|charger_modbus"
+            "filter": "driver_id=meter|meter_modbus|inverter_modbus|charger_modbus&capabilities=measure_voltage.1"
           }
         ],
         "tokens": [
@@ -754,7 +754,7 @@
           {
             "type": "device",
             "name": "device",
-            "filter": "driver_id=meter|meter_modbus|inverter_modbus|charger_modbus"
+            "filter": "driver_id=meter|meter_modbus|inverter_modbus|charger_modbus&capabilities=measure_voltage.2"
           }
         ],
         "tokens": [
@@ -802,7 +802,7 @@
           {
             "type": "device",
             "name": "device",
-            "filter": "driver_id=meter|meter_modbus|inverter_modbus|charger_modbus"
+            "filter": "driver_id=meter|meter_modbus|inverter_modbus|charger_modbus&capabilities=measure_voltage.3"
           }
         ],
         "tokens": [
@@ -993,7 +993,7 @@
           {
             "type": "device",
             "name": "device",
-            "filter": "driver_id=inverter|inverter_modbus"
+            "filter": "driver_id=inverter|inverter_modbus&capabilities=meter_power.today"
           }
         ],
         "tokens": [

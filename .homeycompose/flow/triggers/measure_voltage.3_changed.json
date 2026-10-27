@@ -19,7 +19,7 @@
     {
       "type": "device",
       "name": "device",
-      "filter": "driver_id=meter|meter_modbus|inverter_modbus|charger_modbus"
+      "filter": "driver_id=meter|meter_modbus|inverter_modbus|charger_modbus&capabilities=measure_voltage.3"
     }
   ],
   "tokens": [

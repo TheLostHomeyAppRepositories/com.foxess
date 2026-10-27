@@ -358,10 +358,220 @@ const devices = async () => {
   }
 };
 
+// --- review fixes --------------------------------------------------------------------------
+
+/** A device of `id` paired from the mDNS list and started, as in devices(). */
+const pairDevice = async (id, port, { txt, paired = [] } = {}) => {
+  discoveryResults[id] = {
+    [`mdns-${id}`]: {
+      id: `mdns-${id}`, address: '127.0.0.1', port: String(port), ...(txt ? { txt } : {}),
+    },
+  };
+  const driver = loadDriver(id);
+  driver.getDevices = () => paired;
+  await driver.onInit();
+  const [offer] = await driver.onPairListDevices();
+  if (!offer) return { driver };
+  const DeviceClass = require(path.join(ROOT, 'drivers', id, 'device.js')); // eslint-disable-line import/no-dynamic-require, global-require
+  const device = new DeviceClass({ driver, offer });
+  await device.onInit();
+  await settle(device);
+  return { driver, device, offer };
+};
+
+const done = (device) => {
+  device.stopPolling();
+  device.release();
+};
+
+const remoteWrites = (holding) => holding.writes.filter(([address]) => [46001, 46002, 46003].includes(address));
+
+/** A force mode the inverter runs by itself (49203 = 6) is shown, not taken over. */
+const externalForceMode = async (port, holding) => {
+  const { device } = await pairDevice('battery_modbus', port);
+  holding[49203] = 6;
+  await device.poll();
+  check(device.getCapabilityValue('target_power_mode') === 'force_charge', `battery_modbus: 49203 = 6 shows ${device.getCapabilityValue('target_power_mode')}`);
+  holding.writes.length = 0;
+  await device.keepAlive();
+  check(remoteWrites(holding).length === 0, `battery_modbus: keep-alive took over the inverter's force mode (${JSON.stringify(holding.writes)})`);
+
+  // the user's force mode is kept alive, and ends with the user's next mode
+  await device.setControl({ target_power_mode: 'force_charge' });
+  check(device.getStoreValue('remoteMode') === 'force_charge', 'battery_modbus: the user\'s force mode is not noted');
+  holding.writes.length = 0;
+  await device.keepAlive();
+  check(remoteWrites(holding).some(([address, value]) => address === 46001 && value === 7), 'battery_modbus: the user\'s force mode is not kept alive');
+  await device.setControl({ target_power_mode: 'self_use' });
+  holding.writes.length = 0;
+  await device.keepAlive();
+  check(remoteWrites(holding).length === 0, 'battery_modbus: keep-alive after the user left the force mode');
+  delete holding[49203];
+  done(device);
+};
+
+/** No write for longer than the watchdog: a changed value is the device's own reset, not an override. */
+const watchdogLapse = async (port, holding) => {
+  const { device } = await pairDevice('battery_modbus', port);
+  await device.setControl({ target_power_mode: 'homey', target_power: 1000 });
+  device.controlEndedAt = 0;
+  // as after a restart, or keep-alives that failed for longer than the watchdog
+  device.writeTimes = {};
+  holding[46001] = 0;
+  await device.poll();
+  check(!device.getStoreValue('controlOverridden'), 'battery_modbus: a lapsed remote control latched the override');
+  holding.writes.length = 0;
+  await device.keepAlive();
+  check(remoteWrites(holding).some(([address, value]) => address === 46001 && value === 7), 'battery_modbus: no rewrite after a lapse');
+
+  // within the watchdog, another value is another writer
+  device.controlEndedAt = 0;
+  holding[46001] = 1;
+  await device.poll();
+  check(device.getStoreValue('controlOverridden') === true, 'battery_modbus: another writer within the watchdog not seen');
+  delete holding[46001];
+  await device.setControl({ target_power_mode: 'self_use' });
+  done(device);
+};
+
+/** A user write during a keep-alive comes after it, so remote control stays off. */
+const keepAliveQueue = async (port, holding) => {
+  const { device } = await pairDevice('battery_modbus', port);
+  await device.setControl({ target_power_mode: 'force_discharge' });
+  holding.writes.length = 0;
+  await Promise.all([device.keepAlive(), device.setControl({ target_power_mode: 'self_use' })]);
+  const enables = holding.writes.filter(([address]) => address === 46001).map(([, value]) => value);
+  check(enables[enables.length - 1] === 0, `battery_modbus: remote control left on by a keep-alive (${JSON.stringify(holding.writes)})`);
+  done(device);
+};
+
+/** The solar side stays at a restart's detection, and a repair that changes it continues the counter. */
+const solarSide = async (port, holding) => {
+  const { device } = await pairDevice('inverter_modbus', port);
+  const side = device.detected.solarSide;
+  check(side === 'dc', `inverter_modbus: paired with solar side ${side}`);
+  const before = device.getCapabilityValue('meter_power');
+  // dropping the battery's tiles waits on homey.setTimeout, which the stub never runs
+  device.migrate = async () => false;
+  // no battery (any more): only a repair may move the counter to the AC side
+  Object.assign(holding, { 37002: 0 });
+  for (let address = 39605; address < 39613; address += 1) holding[address] = 0;
+  device.detectionDone = false;
+  await device.runDetection();
+  check(device.detected.solarSide === 'dc', `inverter_modbus: a restart moved the solar side to ${device.detected.solarSide}`);
+  await device.adoptUnit('');
+  await device.runDetection();
+  check(device.detected.solarSide === 'ac', `inverter_modbus: a repair kept the solar side ${device.detected.solarSide}`);
+  await device.poll();
+  const after = device.getCapabilityValue('meter_power');
+  check(typeof before === 'number' && Math.abs(after - before) < 0.01, `inverter_modbus: meter_power jumped from ${before} to ${after} on the side change`);
+  for (let address = 37002; address < 39613; address += 1) delete holding[address];
+  done(device);
+};
+
+/** A repair to a unit that does not answer opens the address form with the reason, not "done". */
+const repairFailure = async (port) => {
+  const { driver, device } = await pairDevice('battery_modbus', port);
+  const handlers = {};
+  const shown = [];
+  const session = {
+    setHandler: (event, handler) => {
+      handlers[event] = handler;
+    },
+    showView: async (view) => {
+      shown.push(view);
+    },
+  };
+  driver.onRepair(session, device);
+  handlers.list_devices_selection([{ data: { id: 'repair:gone', discoveryId: null }, settings: { host: '127.0.0.1', port: 1, unitId: 1 } }]);
+  await handlers.showView('route');
+  check(shown.join() === 'repair_manual', `repair: showed ${shown.join()} after a failed unit`);
+  const fields = await handlers.manual_fields();
+  check(fields.error && fields.endpoint?.port === 1, `repair: the address form got ${JSON.stringify(fields)}`);
+  done(device);
+};
+
+/** A unit paired under another id (manual entry) is not offered again when mDNS sees it. */
+const pairedBySerial = async (port) => {
+  const { device } = await pairDevice('meter_modbus', port);
+  const { offer } = await pairDevice('meter_modbus', port, { paired: [device] });
+  check(!offer, 'meter_modbus: a paired unit was offered again under its mDNS id');
+  done(device);
+};
+
+/** The unit id an mDNS announcement names. */
+const announcedUnitId = () => {
+  const driver = loadDriver('charger_modbus');
+  check(driver.endpointOf({ address: '10.0.0.2', port: '502', txt: { MODBUS_ID: '3' } }).unitId === 3, 'charger_modbus: TXT MODBUS_ID ignored');
+  check(driver.endpointOf({ address: '10.0.0.2', port: '502' }).unitId === 1, 'charger_modbus: no default unit id');
+};
+
+/** A refused setting puts the ones already written back. */
+const settingsRollback = async (port, holding) => {
+  const { device } = await pairDevice('charger_modbus', port);
+  device.values.evcharger_charging_state = 'plugged_in';
+  holding.writes.length = 0;
+  const error = await device.onSettings({
+    oldSettings: { phaseSwitching: false, workMode: '0' },
+    newSettings: { phaseSwitching: true, workMode: '1' },
+    changedKeys: ['phaseSwitching', 'workMode'],
+  }).then(() => null, (thrown) => thrown);
+  check(error, 'charger_modbus: workMode written with a cable plugged in');
+  check(JSON.stringify(holding.writes) === JSON.stringify([[0x300a, 1], [0x300a, 0]]), `charger_modbus: phaseSwitching not restored (${JSON.stringify(holding.writes)})`);
+  done(device);
+};
+
+/** A failed identity read is not retried every poll. */
+const identityBackoff = async (port) => {
+  const { device } = await pairDevice('meter_modbus', port);
+  let reads = 0;
+  device.identityRead = false;
+  device.identityRetryAt = Date.now() + 60000;
+  device.readIdentity = async () => {
+    reads += 1;
+  };
+  await device.poll();
+  check(reads === 0, 'meter_modbus: identity read again before its retry time');
+  done(device);
+};
+
+/** rebase() without a counted reading continues from the capability as shown. */
+const rebaseFromShown = async () => {
+  const { rebase } = require('../lib/deviceHelpers'); // eslint-disable-line global-require
+  const store = {};
+  const device = {
+    log() {},
+    getName: () => 'test',
+    hasCapability: () => true,
+    getCapabilityValue: () => 100,
+    getStoreValue: (key) => store[key],
+    setStoreValue: async (key, value) => {
+      store[key] = value;
+    },
+  };
+  await rebase(device, 'meter_power', 40);
+  check(store.meter_powerOffset === 60 && store.meter_powerLast === 40, `rebase: ${JSON.stringify(store)} without a counted reading`);
+};
+
+const reviewFixes = async () => {
+  const { server, holding, port } = await serve();
+  const scenarios = [externalForceMode, watchdogLapse, keepAliveQueue, solarSide, repairFailure, pairedBySerial,
+    announcedUnitId, settingsRollback, identityBackoff, rebaseFromShown];
+  try {
+    for (const scenario of scenarios) {
+      // eslint-disable-next-line no-await-in-loop
+      await Promise.resolve(scenario(port, holding)).catch((error) => check(false, `${scenario.name}: ${error.message}`));
+    }
+  } finally {
+    server.close();
+  }
+};
+
 (async () => {
   manifests();
   flowFilters();
   await devices();
+  await reviewFixes();
   if (failures.length) {
     console.error(`FAIL - modbus:\n${failures.map((failure) => `  ${failure}`).join('\n')}`);
     process.exit(1);

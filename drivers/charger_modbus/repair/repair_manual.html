@@ -73,9 +73,16 @@
   };
 
   // The unit id only matters where the device answers a single one (the charger).
+  // After a listed unit failed: its address, and why.
   Homey.emit('manual_fields')
     .then(function (fields) {
       if (!fields.unitId) document.getElementById('unit-group').style.display = 'none';
+      if (fields.endpoint) {
+        document.getElementById('host').value = fields.endpoint.host || '';
+        if (fields.endpoint.port) document.getElementById('port').value = fields.endpoint.port;
+        if (fields.endpoint.unitId) document.getElementById('unitId').value = fields.endpoint.unitId;
+      }
+      if (fields.error) Homey.alert(fields.error, 'error');
     })
     .catch(function () {});
 
