@@ -38,5 +38,5 @@
   "setable": true,
   "insights": false,
   "uiComponent": "slider",
-  "icon": "./assets/battery_soc.svg"
+  "icon": "./assets/battery_soc_limit.svg"
 }

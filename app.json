@@ -7725,7 +7725,7 @@
       "setable": true,
       "insights": false,
       "uiComponent": "slider",
-      "icon": "./assets/battery_soc.svg"
+      "icon": "./assets/battery_soc_limit.svg"
     },
     "battery_min_soc": {
       "type": "number",
@@ -7767,7 +7767,7 @@
       "setable": true,
       "insights": false,
       "uiComponent": "slider",
-      "icon": "./assets/battery_soc.svg"
+      "icon": "./assets/battery_soc_limit.svg"
     },
     "battery_min_soc_ongrid": {
       "type": "number",
@@ -7809,7 +7809,7 @@
       "setable": true,
       "insights": false,
       "uiComponent": "slider",
-      "icon": "./assets/battery_soc.svg"
+      "icon": "./assets/battery_soc_limit.svg"
     },
     "charger_stop_reason": {
       "type": "enum",
