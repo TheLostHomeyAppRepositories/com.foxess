@@ -134,6 +134,8 @@ module.exports = async (t) => {
       error: () => {},
       driver: { manifest: fixtures.installHomeyStub().manifest.drivers.find((d) => d.id === 'inverter') },
       hasCapability: (cap) => caps.includes(cap),
+      // nothing here sets capabilities: nothing shown
+      getCapabilityValue: () => null,
       getSetting: () => undefined,
       getStoreValue: (key) => store[key],
       setStoreValue: async (key, value) => {

@@ -22,7 +22,7 @@ along with com.foxess.  If not, see <http://www.gnu.org/licenses/>.
 const CommonDevice = require('../../lib/common_device');
 const DeviceMigrator = require('../../lib/DeviceMigrator');
 const foxEssPointMap = require('../../lib/foxEssPointMap');
-const { solarTitle } = require('../../lib/foxEssSolarTitles');
+const { solarTitle } = require('../../lib/solarTitles');
 const { GENERATION_POLL_EVERY_N_TICKS } = require('../../lib/foxEssConstants');
 
 module.exports = class MyDevice extends CommonDevice {
