@@ -13,5 +13,8 @@
   },
   "2.0.0": {
     "en": "Added local Modbus drivers for inverter, battery, meter and EV charger. Solar energy now continues without a jump when its source changes. Minor other fixes and improvements."
+  },
+  "2.0.1": {
+    "en": "Fixed charging the battery from Homey. Updated battery icons. Minor other fixes and improvements."
   }
 }

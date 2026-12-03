@@ -9,3 +9,4 @@ zzz*
 AGENTS.md
 /test/captures/*
 !/test/captures/README.md
+/node_modules/
