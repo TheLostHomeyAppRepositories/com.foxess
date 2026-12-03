@@ -15,6 +15,6 @@
     "en": "Added local Modbus drivers for inverter, battery, meter and EV charger. Solar energy now continues without a jump when its source changes. Minor other fixes and improvements."
   },
   "2.0.1": {
-    "en": "Fixed charging the battery from Homey. Clearer message when the FoxESS cloud is not reachable. Minor other fixes and improvements."
+    "en": "Fixed charging the battery from Homey. Battery energy in the Energy tab no longer jumps. Clearer message when the FoxESS cloud is not reachable. Minor other fixes and improvements."
   }
 }
