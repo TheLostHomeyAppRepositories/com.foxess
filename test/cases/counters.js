@@ -42,10 +42,14 @@ module.exports = async (t) => {
   // --- monotonic() across a restart ---
   const before = makeDevice(Battery);
   t.eq(await monotonic(before.dev, CHARGED, 100), 100, 'a first reading is shown as is');
-  await monotonic(before.dev, CHARGED, 90);
-  t.eq(await monotonic(before.dev, CHARGED, 90), 100, 'two low readings move the offset');
+  t.eq(await monotonic(before.dev, CHARGED, 0), 100, 'a 0 is no reading');
+  t.eq(await monotonic(before.dev, CHARGED, 0), 100, 'nor is a second one');
+  t.eq(await monotonic(before.dev, CHARGED, 90), 100, 'a low reading is held');
+  t.eq(await monotonic(before.dev, CHARGED, 90), 100, 'a second one moves the offset');
+  t.eq(before.store[`${CHARGED}Offset`], 10, 'by the fall');
   const restarted = makeDevice(Battery, { store: before.store, shown: { [CHARGED]: 100 } });
   t.eq(await monotonic(restarted.dev, CHARGED, 95), 105, 'after a restart the counter goes on from the stored offset');
+  t.eq(await monotonic(makeDevice(Battery).dev, CHARGED, 0), 0, 'a counter that starts at 0 shows 0');
 
   // --- a repeated cloud snapshot is no second reading ---
   const cloud = makeDevice(Battery, { shown: { [CHARGED]: 5000 } });
@@ -57,7 +61,8 @@ module.exports = async (t) => {
   t.eq(await hold(5000, 'T0'), 5000, 'the cloud counter as reported');
   t.eq(await hold(4980, 'T1'), 5000, 'one low snapshot is held');
   t.eq(await hold(4980, 'T1'), undefined, 'the same snapshot again is skipped');
-  t.eq(await hold(5010, 'T2'), 5010, 'so the dip leaves no offset');
+  t.eq(await hold(0, 'T2'), undefined, 'a 0 leaves what is shown');
+  t.eq(await hold(5010, 'T3'), 5010, 'so the dip leaves no offset');
   t.eq(cloud.store[`${CHARGED}Offset`], undefined, 'nothing stored as offset');
 
   // --- markStale ---
