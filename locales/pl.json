@@ -27,6 +27,7 @@
   },
   "errors": {
     "noUpdates": "Brak aktualizacji z urządzenia",
+    "noConnection": "Brak połączenia z chmurą FoxESS. Sprawdź połączenie internetowe Homey.",
     "noApiKey": "Brak klucza API. Napraw to urządzenie, aby go wprowadzić.",
     "apiKeyRequired": "Wprowadź swój klucz API Fox ESS.",
     "unknownRegion": "Nieznany region:",
