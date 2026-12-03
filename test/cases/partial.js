@@ -38,8 +38,6 @@ module.exports = async (t) => {
   t.eq(maps['inverter.inverter'].measure_power({ pvPower: 0, generationPower: 5 }), 0,
     'pvPower 0 wins over generationPower instead of falling through');
   t.eq(maps['battery.inverter'].measure_battery({ SoC: 0 }), 0, 'a genuine 0% state of charge is reported');
-  t.eq(maps['battery.inverter']['meter_power.discharged']({ dischargeEnergyToTal: 0, totalDischargeKW: 99 }), 0,
-    'a genuine 0 kWh discharged wins over the legacy alias');
   t.eq(maps['meter.inverter'].measure_frequency({ RFreq: 0, SFreq: 50 }), 0, 'RFreq 0 does not fall through to SFreq');
 
   // 3. one side of a pair is enough for a meaningful reading

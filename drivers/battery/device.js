@@ -46,6 +46,10 @@ module.exports = class MyDevice extends CommonDevice {
     this.maxSoc = maxSoc;
   }
 
+  lifetimeCounters() {
+    return ['meter_power.charged', 'meter_power.discharged'];
+  }
+
   capabilityOptions() {
     const max = this.maxPowerW;
     return { target_power: { min: -max, max, step: 100 } };
