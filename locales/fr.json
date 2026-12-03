@@ -27,7 +27,7 @@
   },
   "errors": {
     "noUpdates": "Aucune mise à jour de l'appareil",
-    "noConnection": "Cloud FoxESS injoignable. Vérifiez la connexion internet de Homey.",
+    "noConnection": "Cloud FoxESS injoignable",
     "noApiKey": "Aucune clé API. Réparez cet appareil pour en saisir une.",
     "apiKeyRequired": "Saisissez votre clé API Fox ESS.",
     "unknownRegion": "Région inconnue :",

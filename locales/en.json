@@ -27,7 +27,7 @@
   },
   "errors": {
     "noUpdates": "No updates from device",
-    "noConnection": "Cannot reach the FoxESS cloud. Check the internet connection of Homey.",
+    "noConnection": "FoxESS cloud not reachable",
     "noApiKey": "No API key. Repair this device to enter one.",
     "apiKeyRequired": "Enter your Fox ESS API key.",
     "unknownRegion": "Unknown region:",

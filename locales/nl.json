@@ -27,7 +27,7 @@
   },
   "errors": {
     "noUpdates": "Geen updates van apparaat",
-    "noConnection": "FoxESS-cloud niet bereikbaar. Controleer de internetverbinding van Homey.",
+    "noConnection": "FoxESS-cloud niet bereikbaar",
     "noApiKey": "Geen API-sleutel. Repareer dit apparaat om er een in te voeren.",
     "apiKeyRequired": "Voer je Fox ESS API-sleutel in.",
     "unknownRegion": "Onbekende regio:",

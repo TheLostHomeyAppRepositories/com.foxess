@@ -27,7 +27,7 @@
   },
   "errors": {
     "noUpdates": "لا توجد تحديثات من الجهاز",
-    "noConnection": "تعذّر الوصول إلى سحابة FoxESS. تحقق من اتصال Homey بالإنترنت.",
+    "noConnection": "سحابة FoxESS غير متاحة",
     "noApiKey": "لا يوجد مفتاح API. أصلح هذا الجهاز لإدخال مفتاح.",
     "apiKeyRequired": "أدخل مفتاح API الخاص بـ Fox ESS.",
     "unknownRegion": "منطقة غير معروفة:",

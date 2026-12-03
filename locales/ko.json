@@ -27,7 +27,7 @@
   },
   "errors": {
     "noUpdates": "기기에서 업데이트가 없습니다",
-    "noConnection": "FoxESS 클라우드에 연결할 수 없습니다. Homey의 인터넷 연결을 확인하세요.",
+    "noConnection": "FoxESS 클라우드에 연결할 수 없음",
     "noApiKey": "API 키가 없습니다. 이 장치를 복구하여 입력하세요.",
     "apiKeyRequired": "Fox ESS API 키를 입력하세요.",
     "unknownRegion": "알 수 없는 지역:",

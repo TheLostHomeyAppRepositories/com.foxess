@@ -1,0 +1,89 @@
+'use strict';
+
+/*
+Lifetime counters kept from falling for Homey Energy, the device's stale state, and the Modbus
+battery's BMS limits under remote control.
+*/
+
+const fixtures = require('../fixtures');
+
+const HOUR = 60 * 60 * 1000;
+
+// a device as far as the counters and markStale need one
+const makeDevice = (Device, { store = {}, shown = {} } = {}) => {
+  const dev = Object.create(Device.prototype);
+  const unavailable = [];
+  Object.assign(dev, {
+    log: () => {},
+    error: () => {},
+    getName: () => 'test',
+    hasCapability: (cap) => cap in shown,
+    getCapabilityValue: (cap) => shown[cap],
+    getStoreValue: (key) => store[key],
+    setStoreValue: async (key, value) => {
+      store[key] = value;
+    },
+    unsetStoreValue: async (key) => {
+      delete store[key];
+    },
+    setUnavailable: async (message) => {
+      unavailable.push(message);
+    },
+    homey: { __: (key) => key },
+  });
+  return { dev, store, unavailable };
+};
+
+module.exports = async (t) => {
+  const { monotonic } = fixtures.app('lib/deviceHelpers.js');
+  const Battery = fixtures.app('drivers/battery/device.js');
+  const CHARGED = 'meter_power.charged';
+
+  // --- monotonic() across a restart ---
+  const before = makeDevice(Battery);
+  t.eq(await monotonic(before.dev, CHARGED, 100), 100, 'a first reading is shown as is');
+  await monotonic(before.dev, CHARGED, 90);
+  t.eq(await monotonic(before.dev, CHARGED, 90), 100, 'two low readings move the offset');
+  const restarted = makeDevice(Battery, { store: before.store, shown: { [CHARGED]: 100 } });
+  t.eq(await monotonic(restarted.dev, CHARGED, 95), 105, 'after a restart the counter goes on from the stored offset');
+
+  // --- a repeated cloud snapshot is no second reading ---
+  const cloud = makeDevice(Battery, { shown: { [CHARGED]: 5000 } });
+  const hold = async (reading, snapshot) => {
+    const values = { [CHARGED]: reading };
+    await cloud.dev.holdLifetimeCounters(values, snapshot);
+    return values[CHARGED];
+  };
+  t.eq(await hold(5000, 'T0'), 5000, 'the cloud counter as reported');
+  t.eq(await hold(4980, 'T1'), 5000, 'one low snapshot is held');
+  t.eq(await hold(4980, 'T1'), undefined, 'the same snapshot again is skipped');
+  t.eq(await hold(5010, 'T2'), 5010, 'so the dip leaves no offset');
+  t.eq(cloud.store[`${CHARGED}Offset`], undefined, 'nothing stored as offset');
+
+  // --- markStale ---
+  const stale = makeDevice(Battery);
+  stale.dev.lastPoll = Date.now() - 2 * HOUR;
+  const offline = Object.assign(new TypeError('fetch failed'), { cause: { code: 'EAI_AGAIN' } });
+  stale.dev.markStale(offline);
+  stale.dev.markStale(new Error('Fox ESS HTTP 502 Bad Gateway'));
+  stale.dev.markStale();
+  t.eq(stale.unavailable.join(), 'errors.noConnection,errors.noUpdates,errors.noUpdates',
+    'a network error says the cloud is unreachable, anything else no updates');
+  const fresh = makeDevice(Battery);
+  fresh.dev.lastPoll = Date.now() - 10 * 60 * 1000;
+  fresh.dev.markStale(offline);
+  t.eq(fresh.unavailable.length, 0, 'within the hour the device stays available');
+
+  // --- Modbus battery: 46018/46020 swap under remote control with bit 1 ---
+  const { battery } = fixtures.app('lib/foxEssModbusPointMap.js');
+  const regs = (control) => new Map([
+    [46001, control], [46018, 0], [46019, 3000], [46020, 0], [46021, 500],
+  ]);
+  const limits = (control) => [
+    battery.capabilities['measure_power.charge_limit'](regs(control)),
+    battery.capabilities['measure_power.discharge_limit'](regs(control)),
+  ].join('/');
+  t.eq(limits(0), '500/3000', 'without remote control: 46020 charge, 46018 discharge');
+  t.eq(limits(0b01), '500/3000', 'remote control without bit 1: not swapped');
+  t.eq(limits(0b11), '3000/500', 'remote control with bit 1: swapped');
+};

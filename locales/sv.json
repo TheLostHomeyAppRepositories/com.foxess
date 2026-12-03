@@ -27,7 +27,7 @@
   },
   "errors": {
     "noUpdates": "Inga uppdateringar från enheten",
-    "noConnection": "FoxESS-molnet kan inte nås. Kontrollera Homeys internetanslutning.",
+    "noConnection": "FoxESS-molnet kan inte nås",
     "noApiKey": "Ingen API-nyckel. Reparera enheten för att ange en.",
     "apiKeyRequired": "Ange din Fox ESS API-nyckel.",
     "unknownRegion": "Okänd region:",

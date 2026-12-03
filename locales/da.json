@@ -27,7 +27,7 @@
   },
   "errors": {
     "noUpdates": "Ingen opdateringer fra enheden",
-    "noConnection": "FoxESS-skyen kan ikke nås. Tjek Homeys internetforbindelse.",
+    "noConnection": "FoxESS-skyen kan ikke nås",
     "noApiKey": "Ingen API-nøgle. Reparer enheden for at indtaste en.",
     "apiKeyRequired": "Indtast din Fox ESS API-nøgle.",
     "unknownRegion": "Ukendt region:",

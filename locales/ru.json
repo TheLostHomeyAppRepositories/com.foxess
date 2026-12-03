@@ -27,7 +27,7 @@
   },
   "errors": {
     "noUpdates": "Нет обновлений от устройства",
-    "noConnection": "Облако FoxESS недоступно. Проверьте подключение Homey к интернету.",
+    "noConnection": "Облако FoxESS недоступно",
     "noApiKey": "Нет API-ключа. Восстановите устройство, чтобы ввести его.",
     "apiKeyRequired": "Введите ваш API-ключ Fox ESS.",
     "unknownRegion": "Неизвестный регион:",
