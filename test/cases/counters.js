@@ -79,6 +79,22 @@ module.exports = async (t) => {
   fresh.dev.markStale(offline);
   t.eq(fresh.unavailable.length, 0, 'within the hour the device stays available');
 
+  // an inverter gone silent at (next to) 0 W is asleep: available for up to a day
+  const Inverter = fixtures.app('drivers/inverter/device.js');
+  const asleep = makeDevice(Inverter, { shown: { measure_power: 10 } });
+  asleep.dev.lastPoll = Date.now() - 2 * HOUR;
+  asleep.dev.markStale(new Error('Fox ESS API error (errno 41203)'));
+  t.eq(asleep.unavailable.length, 0, 'an inverter silent at 10 W stays available');
+  asleep.dev.markStale(offline);
+  t.eq(asleep.unavailable.join(), 'errors.noConnection', 'an unreachable cloud is not sleep');
+  asleep.dev.lastPoll = Date.now() - 25 * HOUR;
+  asleep.dev.markStale();
+  t.eq(asleep.unavailable.length, 2, 'asleep for over a day: unavailable');
+  const producing = makeDevice(Inverter, { shown: { measure_power: 2000 } });
+  producing.dev.lastPoll = Date.now() - 2 * HOUR;
+  producing.dev.markStale();
+  t.eq(producing.unavailable.join(), 'errors.noUpdates', 'silent while producing: unavailable');
+
   // --- Modbus battery: 46018/46020 swap under remote control with bit 1 ---
   const { battery } = fixtures.app('lib/foxEssModbusPointMap.js');
   const regs = (control) => new Map([

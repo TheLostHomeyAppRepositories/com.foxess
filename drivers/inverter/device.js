@@ -27,6 +27,10 @@ const { GENERATION_POLL_EVERY_N_TICKS } = require('../../lib/foxEssConstants');
 
 module.exports = class MyDevice extends CommonDevice {
 
+  canSleep() {
+    return true;
+  }
+
   onReadings({ exportLimit }) {
     if (exportLimit !== undefined) this.exportLimit = exportLimit;
   }
