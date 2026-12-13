@@ -54,10 +54,12 @@
       "battery_modbus": "Inverteren svarede, men der er intet batteri tilsluttet.",
       "meter_modbus": "Inverteren svarede, men der er ingen måler tilsluttet."
     },
-    "maxSocReadOnly": "Den maksimale SoC kan ikke ændres via FoxESS-skyen."
+    "maxSocReadOnly": "Den maksimale SoC kan ikke ændres via FoxESS-skyen.",
+    "modbusNoUnits": "Der blev ikke fundet noget af denne type på denne adresse."
   },
   "notifications": {
-    "controlOverridden": "**__name__**: en indstilling fra Homey blev ændret et andet sted, for eksempel i FoxCloud eller af en energileverandør."
+    "controlOverridden": "**__name__**: en indstilling fra Homey blev ændret et andet sted, for eksempel i FoxCloud eller af en energileverandør.",
+    "controlOverriddenBy": "**__name__**: __manager__ styrer også denne enhed."
   },
   "migrating": "Migrerer enhed, vent venligst...",
   "repair": {
@@ -76,7 +78,8 @@
       "1": "1-faset måler",
       "2": "Strømtransformer (CT)",
       "3": "3-faset måler"
-    }
+    },
+    "energyManagerNone": "Ikke fundet"
   },
   "inverterFaults": {
     "pv_overvoltage": "Strengspænding for høj",

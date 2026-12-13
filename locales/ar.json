@@ -54,10 +54,12 @@
       "battery_modbus": "استجاب العاكس، لكن لا توجد بطارية متصلة به.",
       "meter_modbus": "استجاب العاكس، لكن لا يوجد عداد متصل به."
     },
-    "maxSocReadOnly": "لا يمكن تغيير الحد الأقصى لحالة الشحن (SoC) عبر سحابة FoxESS."
+    "maxSocReadOnly": "لا يمكن تغيير الحد الأقصى لحالة الشحن (SoC) عبر سحابة FoxESS.",
+    "modbusNoUnits": "لم يتم العثور على شيء من هذا النوع على هذا العنوان."
   },
   "notifications": {
-    "controlOverridden": "**__name__**: تم تغيير إعداد ضبطه Homey من مكان آخر، مثل FoxCloud أو مزود الطاقة."
+    "controlOverridden": "**__name__**: تم تغيير إعداد ضبطه Homey من مكان آخر، مثل FoxCloud أو مزود الطاقة.",
+    "controlOverriddenBy": "**__name__**: يتحكم __manager__ أيضًا في هذا الجهاز."
   },
   "migrating": "جارٍ ترحيل الجهاز، يرجى الانتظار...",
   "repair": {
@@ -76,7 +78,8 @@
       "1": "عداد أحادي الطور",
       "2": "محول تيار (CT)",
       "3": "عداد ثلاثي الطور"
-    }
+    },
+    "energyManagerNone": "لم يُعثر عليه"
   },
   "inverterFaults": {
     "pv_overvoltage": "جهد السلسلة مرتفع جدًا",

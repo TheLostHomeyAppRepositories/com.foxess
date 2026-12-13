@@ -54,10 +54,12 @@
       "battery_modbus": "L'inverter ha risposto, ma non è collegata alcuna batteria.",
       "meter_modbus": "L'inverter ha risposto, ma non è collegato alcun contatore."
     },
-    "maxSocReadOnly": "Il SoC massimo non può essere modificato tramite il cloud FoxESS."
+    "maxSocReadOnly": "Il SoC massimo non può essere modificato tramite il cloud FoxESS.",
+    "modbusNoUnits": "A questo indirizzo non è stato trovato nulla di questo tipo."
   },
   "notifications": {
-    "controlOverridden": "**__name__**: un'impostazione di Homey è stata modificata altrove, ad esempio in FoxCloud o da un fornitore di energia."
+    "controlOverridden": "**__name__**: un'impostazione di Homey è stata modificata altrove, ad esempio in FoxCloud o da un fornitore di energia.",
+    "controlOverriddenBy": "**__name__**: anche __manager__ controlla questo dispositivo."
   },
   "migrating": "Migrazione del dispositivo in corso, attendere...",
   "repair": {
@@ -76,7 +78,8 @@
       "1": "Contatore monofase",
       "2": "Trasformatore di corrente (CT)",
       "3": "Contatore trifase"
-    }
+    },
+    "energyManagerNone": "Non trovato"
   },
   "inverterFaults": {
     "pv_overvoltage": "Tensione di stringa troppo alta",

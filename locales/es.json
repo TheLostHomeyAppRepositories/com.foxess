@@ -54,10 +54,12 @@
       "battery_modbus": "El inversor respondió, pero no tiene ninguna batería conectada.",
       "meter_modbus": "El inversor respondió, pero no tiene ningún medidor conectado."
     },
-    "maxSocReadOnly": "El SoC máximo no se puede cambiar a través de la nube de FoxESS."
+    "maxSocReadOnly": "El SoC máximo no se puede cambiar a través de la nube de FoxESS.",
+    "modbusNoUnits": "No se encontró nada de este tipo en esta dirección."
   },
   "notifications": {
-    "controlOverridden": "**__name__**: un ajuste hecho por Homey se cambió en otro lugar, por ejemplo en FoxCloud o por un proveedor de energía."
+    "controlOverridden": "**__name__**: un ajuste hecho por Homey se cambió en otro lugar, por ejemplo en FoxCloud o por un proveedor de energía.",
+    "controlOverriddenBy": "**__name__**: __manager__ también controla este dispositivo."
   },
   "migrating": "Migrando dispositivo, espera un momento...",
   "repair": {
@@ -76,7 +78,8 @@
       "1": "Medidor monofásico",
       "2": "Transformador de corriente (CT)",
       "3": "Medidor trifásico"
-    }
+    },
+    "energyManagerNone": "No encontrado"
   },
   "inverterFaults": {
     "pv_overvoltage": "Tensión de string demasiado alta",

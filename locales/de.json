@@ -54,10 +54,12 @@
       "battery_modbus": "Der Wechselrichter hat geantwortet, aber es ist keine Batterie angeschlossen.",
       "meter_modbus": "Der Wechselrichter hat geantwortet, aber es ist kein Zähler angeschlossen."
     },
-    "maxSocReadOnly": "Der maximale SoC kann nicht über die FoxESS-Cloud geändert werden."
+    "maxSocReadOnly": "Der maximale SoC kann nicht über die FoxESS-Cloud geändert werden.",
+    "modbusNoUnits": "Unter dieser Adresse wurde nichts dieser Art gefunden."
   },
   "notifications": {
-    "controlOverridden": "**__name__**: Eine Einstellung von Homey wurde anderswo geändert, zum Beispiel in FoxCloud oder von einem Energieversorger."
+    "controlOverridden": "**__name__**: Eine Einstellung von Homey wurde anderswo geändert, zum Beispiel in FoxCloud oder von einem Energieversorger.",
+    "controlOverriddenBy": "**__name__**: __manager__ steuert dieses Gerät ebenfalls."
   },
   "migrating": "Gerät wird aktualisiert, bitte warten…",
   "repair": {
@@ -76,7 +78,8 @@
       "1": "1-Phasen-Zähler",
       "2": "Stromwandler (CT)",
       "3": "3-Phasen-Zähler"
-    }
+    },
+    "energyManagerNone": "Nicht gefunden"
   },
   "inverterFaults": {
     "pv_overvoltage": "Strangspannung zu hoch",

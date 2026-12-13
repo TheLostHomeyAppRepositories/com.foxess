@@ -54,10 +54,12 @@
       "battery_modbus": "De omvormer reageerde, maar er is geen batterij op aangesloten.",
       "meter_modbus": "De omvormer reageerde, maar er is geen meter op aangesloten."
     },
-    "maxSocReadOnly": "Het maximale SoC kan niet via de FoxESS-cloud worden gewijzigd."
+    "maxSocReadOnly": "Het maximale SoC kan niet via de FoxESS-cloud worden gewijzigd.",
+    "modbusNoUnits": "Op dit adres is niets van deze soort gevonden."
   },
   "notifications": {
-    "controlOverridden": "**__name__**: een instelling van Homey is elders gewijzigd, bijvoorbeeld in FoxCloud of door een energieleverancier."
+    "controlOverridden": "**__name__**: een instelling van Homey is elders gewijzigd, bijvoorbeeld in FoxCloud of door een energieleverancier.",
+    "controlOverriddenBy": "**__name__**: __manager__ stuurt dit apparaat ook aan."
   },
   "migrating": "Apparaat wordt bijgewerkt, even geduld…",
   "repair": {
@@ -76,7 +78,8 @@
       "1": "1-fase meter",
       "2": "Stroomtransformator (CT)",
       "3": "3-fase meter"
-    }
+    },
+    "energyManagerNone": "Niet gevonden"
   },
   "inverterFaults": {
     "pv_overvoltage": "Stringspanning te hoog",

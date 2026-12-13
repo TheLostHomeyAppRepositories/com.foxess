@@ -54,10 +54,12 @@
       "battery_modbus": "The inverter answered, but no battery is connected to it.",
       "meter_modbus": "The inverter answered, but no meter is connected to it."
     },
-    "maxSocReadOnly": "The maximum SoC cannot be changed through the FoxESS cloud."
+    "maxSocReadOnly": "The maximum SoC cannot be changed through the FoxESS cloud.",
+    "modbusNoUnits": "Nothing of this kind was found at this address."
   },
   "notifications": {
-    "controlOverridden": "**__name__**: a setting Homey made was changed elsewhere, for example in FoxCloud or by an energy provider."
+    "controlOverridden": "**__name__**: a setting Homey made was changed elsewhere, for example in FoxCloud or by an energy provider.",
+    "controlOverriddenBy": "**__name__**: __manager__ is also controlling this device."
   },
   "migrating": "Migrating device, please wait...",
   "repair": {
@@ -76,7 +78,8 @@
       "1": "1-phase meter",
       "2": "Current transformer (CT)",
       "3": "3-phase meter"
-    }
+    },
+    "energyManagerNone": "None found"
   },
   "inverterFaults": {
     "pv_overvoltage": "String voltage too high",

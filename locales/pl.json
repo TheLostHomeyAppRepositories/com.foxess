@@ -54,10 +54,12 @@
       "battery_modbus": "Falownik odpowiedział, ale nie jest do niego podłączony akumulator.",
       "meter_modbus": "Falownik odpowiedział, ale nie jest do niego podłączony licznik."
     },
-    "maxSocReadOnly": "Maksymalnego SoC nie można zmienić przez chmurę FoxESS."
+    "maxSocReadOnly": "Maksymalnego SoC nie można zmienić przez chmurę FoxESS.",
+    "modbusNoUnits": "Pod tym adresem nie znaleziono niczego tego typu."
   },
   "notifications": {
-    "controlOverridden": "**__name__**: ustawienie wprowadzone przez Homey zostało zmienione gdzie indziej, na przykład w FoxCloud lub przez dostawcę energii."
+    "controlOverridden": "**__name__**: ustawienie wprowadzone przez Homey zostało zmienione gdzie indziej, na przykład w FoxCloud lub przez dostawcę energii.",
+    "controlOverriddenBy": "**__name__**: __manager__ również steruje tym urządzeniem."
   },
   "migrating": "Migracja urządzenia, proszę czekać...",
   "repair": {
@@ -76,7 +78,8 @@
       "1": "Licznik 1-fazowy",
       "2": "Przekładnik prądowy (CT)",
       "3": "Licznik 3-fazowy"
-    }
+    },
+    "energyManagerNone": "Nie znaleziono"
   },
   "inverterFaults": {
     "pv_overvoltage": "Za wysokie napięcie stringu",

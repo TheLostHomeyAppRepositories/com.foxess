@@ -54,10 +54,12 @@
       "battery_modbus": "Växelriktaren svarade, men inget batteri är anslutet.",
       "meter_modbus": "Växelriktaren svarade, men ingen mätare är ansluten."
     },
-    "maxSocReadOnly": "Maximal SoC kan inte ändras via FoxESS-molnet."
+    "maxSocReadOnly": "Maximal SoC kan inte ändras via FoxESS-molnet.",
+    "modbusNoUnits": "Inget av den här typen hittades på den här adressen."
   },
   "notifications": {
-    "controlOverridden": "**__name__**: en inställning från Homey ändrades någon annanstans, till exempel i FoxCloud eller av ett energibolag."
+    "controlOverridden": "**__name__**: en inställning från Homey ändrades någon annanstans, till exempel i FoxCloud eller av ett energibolag.",
+    "controlOverriddenBy": "**__name__**: __manager__ styr också den här enheten."
   },
   "migrating": "Migrerar enhet, vänta...",
   "repair": {
@@ -76,7 +78,8 @@
       "1": "1-fasmätare",
       "2": "Strömtransformator (CT)",
       "3": "3-fasmätare"
-    }
+    },
+    "energyManagerNone": "Hittades inte"
   },
   "inverterFaults": {
     "pv_overvoltage": "Strängspänning för hög",

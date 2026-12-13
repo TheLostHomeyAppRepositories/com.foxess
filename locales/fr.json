@@ -54,10 +54,12 @@
       "battery_modbus": "L'onduleur a répondu, mais aucune batterie n'y est raccordée.",
       "meter_modbus": "L'onduleur a répondu, mais aucun compteur n'y est raccordé."
     },
-    "maxSocReadOnly": "Le SoC maximal ne peut pas être modifié via le cloud FoxESS."
+    "maxSocReadOnly": "Le SoC maximal ne peut pas être modifié via le cloud FoxESS.",
+    "modbusNoUnits": "Rien de ce type n'a été trouvé à cette adresse."
   },
   "notifications": {
-    "controlOverridden": "**__name__** : un réglage fait par Homey a été modifié ailleurs, par exemple dans FoxCloud ou par un fournisseur d'énergie."
+    "controlOverridden": "**__name__** : un réglage fait par Homey a été modifié ailleurs, par exemple dans FoxCloud ou par un fournisseur d'énergie.",
+    "controlOverriddenBy": "**__name__** : __manager__ pilote aussi cet appareil."
   },
   "migrating": "Migration de l'appareil, veuillez patienter...",
   "repair": {
@@ -76,7 +78,8 @@
       "1": "Compteur monophasé",
       "2": "Transformateur de courant (CT)",
       "3": "Compteur triphasé"
-    }
+    },
+    "energyManagerNone": "Aucun trouvé"
   },
   "inverterFaults": {
     "pv_overvoltage": "Tension de chaîne trop élevée",

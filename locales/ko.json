@@ -54,10 +54,12 @@
       "battery_modbus": "인버터가 응답했지만 연결된 배터리가 없습니다.",
       "meter_modbus": "인버터가 응답했지만 연결된 계량기가 없습니다."
     },
-    "maxSocReadOnly": "최대 SoC는 FoxESS 클라우드를 통해 변경할 수 없습니다."
+    "maxSocReadOnly": "최대 SoC는 FoxESS 클라우드를 통해 변경할 수 없습니다.",
+    "modbusNoUnits": "이 주소에서 이 유형의 장치를 찾지 못했습니다."
   },
   "notifications": {
-    "controlOverridden": "**__name__**: Homey가 지정한 설정이 다른 곳에서 변경되었습니다(예: FoxCloud 또는 에너지 공급업체)."
+    "controlOverridden": "**__name__**: Homey가 지정한 설정이 다른 곳에서 변경되었습니다(예: FoxCloud 또는 에너지 공급업체).",
+    "controlOverriddenBy": "**__name__**: __manager__도 이 기기를 제어하고 있습니다."
   },
   "migrating": "장치를 마이그레이션하는 중입니다. 잠시 기다려 주세요...",
   "repair": {
@@ -76,7 +78,8 @@
       "1": "단상 계량기",
       "2": "변류기 (CT)",
       "3": "3상 계량기"
-    }
+    },
+    "energyManagerNone": "찾을 수 없음"
   },
   "inverterFaults": {
     "pv_overvoltage": "스트링 전압 과다",
