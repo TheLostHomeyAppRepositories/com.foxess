@@ -182,6 +182,10 @@ class Device extends SimpleClass {
     this.problems.push(`unavailable: ${message}`);
   }
 
+  async setWarning(message) {
+    this.warning = message;
+  }
+
   registerMultipleCapabilityListener() {}
 
   registerCapabilityListener() {}
@@ -223,9 +227,12 @@ const FIXED = {
 };
 const word = (address) => FIXED[address] ?? (address * 37) % 400;
 
-/** Answers 0x03 from `holding` (else word()); 0x06 and 0x10 write into it and are logged in `writes`. */
+/**
+ * Answers 0x03 from `holding` (else word()); 0x06 and 0x10 write into it and are logged in `writes`.
+ * A read starting at an address in `refused` gets exception 0x02.
+ */
 const serve = () => new Promise((resolve) => {
-  const holding = { writes: [] };
+  const holding = { writes: [], refused: new Set() };
   const server = net.createServer((socket) => {
     socket.on('error', () => {});
     socket.on('data', (frame) => {
@@ -240,6 +247,14 @@ const serve = () => new Promise((resolve) => {
         holding.writes.push([address, ...words]);
         const reply = Buffer.from(frame.subarray(0, 12));
         reply.writeUInt16BE(6, 4);
+        socket.write(reply);
+        return;
+      }
+      if (holding.refused.has(address)) {
+        const reply = Buffer.from(frame.subarray(0, 9));
+        reply.writeUInt16BE(3, 4);
+        reply.writeUInt8(0x83, 7);
+        reply.writeUInt8(0x02, 8);
         socket.write(reply);
         return;
       }
@@ -553,10 +568,22 @@ const rebaseFromShown = async () => {
   check(store.meter_powerOffset === 60 && store.meter_powerLast === 40, `rebase: ${JSON.stringify(store)} without a counted reading`);
 };
 
+/** A required block refused while the rest answers: a warning, gone once it reads again. */
+const refusedBlockWarning = async (port, holding) => {
+  const { device } = await pairDevice('charger_modbus', port);
+  holding.refused.add(0x1000);
+  for (let i = 0; i < 3; i += 1) await device.poll(); // eslint-disable-line no-await-in-loop
+  check(device.getAvailable() && device.warning === en.errors.modbusPartial, `charger_modbus: refused block warning ${device.warning}`);
+  holding.refused.delete(0x1000);
+  await device.poll();
+  check(device.warning === null, `charger_modbus: warning ${device.warning} after the block reads again`);
+  done(device);
+};
+
 const reviewFixes = async () => {
   const { server, holding, port } = await serve();
   const scenarios = [externalForceMode, watchdogLapse, keepAliveQueue, solarSide, repairFailure, pairedBySerial,
-    announcedUnitId, settingsRollback, identityBackoff, rebaseFromShown];
+    announcedUnitId, settingsRollback, identityBackoff, rebaseFromShown, refusedBlockWarning];
   try {
     for (const scenario of scenarios) {
       // eslint-disable-next-line no-await-in-loop
