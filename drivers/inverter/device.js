@@ -27,8 +27,9 @@ const { GENERATION_POLL_EVERY_N_TICKS } = require('../../lib/foxEssConstants');
 
 module.exports = class MyDevice extends CommonDevice {
 
+  /** Not with a battery: it stays on at night (not verified). */
   canSleep() {
-    return true;
+    return (this.getStoreValue('deviceDetail')?.hasBattery ?? this.getStoreValue('hasBattery')) !== true;
   }
 
   onReadings({ exportLimit }) {

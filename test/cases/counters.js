@@ -18,7 +18,11 @@ const makeDevice = (Device, { store = {}, shown = {} } = {}) => {
     error: () => {},
     getName: () => 'test',
     hasCapability: (cap) => cap in shown,
+    getCapabilities: () => Object.keys(shown),
     getCapabilityValue: (cap) => shown[cap],
+    setCapabilityValue: async (cap, value) => {
+      shown[cap] = value; // eslint-disable-line no-param-reassign
+    },
     getStoreValue: (key) => store[key],
     setStoreValue: async (key, value) => {
       store[key] = value;
@@ -81,10 +85,20 @@ module.exports = async (t) => {
 
   // an inverter gone silent at (next to) 0 W is asleep: available for up to a day
   const Inverter = fixtures.app('drivers/inverter/device.js');
-  const asleep = makeDevice(Inverter, { shown: { measure_power: 10 } });
+  const shown = {
+    measure_power: 10, 'measure_power.pv1': 12, 'measure_voltage.pv1': 80, meter_power: 100, running_state: 'on_grid',
+  };
+  const asleep = makeDevice(Inverter, { shown });
   asleep.dev.lastPoll = Date.now() - 2 * HOUR;
   asleep.dev.markStale(new Error('Fox ESS API error (errno 41203)'));
   t.eq(asleep.unavailable.length, 0, 'an inverter silent at 10 W stays available');
+  t.eq(JSON.stringify(shown), JSON.stringify({
+    measure_power: 0, 'measure_power.pv1': 0, 'measure_voltage.pv1': null, meter_power: 100, running_state: 'standby',
+  }), 'asleep: power 0, live readings cleared, counters kept, standby');
+  const hybrid = makeDevice(Inverter, { shown: { measure_power: 10 }, store: { hasBattery: true } });
+  hybrid.dev.lastPoll = Date.now() - 2 * HOUR;
+  hybrid.dev.markStale();
+  t.eq(hybrid.unavailable.join(), 'errors.noUpdates', 'an inverter with a battery is not asleep');
   asleep.dev.markStale(offline);
   t.eq(asleep.unavailable.join(), 'errors.noConnection', 'an unreachable cloud is not sleep');
   asleep.dev.lastPoll = Date.now() - 25 * HOUR;
