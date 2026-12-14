@@ -622,6 +622,10 @@ const H1_REGISTERS = {
   32010: 900,
   32012: 0,
   32013: 700,
+  41000: 0,
+  41009: 10,
+  41010: 100,
+  41011: 15,
   39063: 4,
   39064: 0,
   39065: 0,
@@ -637,6 +641,17 @@ const h1Model = (holding, model) => {
   for (let i = 0; i < 16; i += 1) holding[30000 + i] = text.charCodeAt(2 * i) * 256 + text.charCodeAt(2 * i + 1); // eslint-disable-line no-param-reassign
 };
 
+/** Work mode at 41000 in H1 codes, the SoC window at 41009-41011, only the H1's modes offered. */
+const h1BatteryControls = async (device, holding) => {
+  const offered = device.options?.target_power_mode?.values?.map(({ id }) => id);
+  check(JSON.stringify(offered) === JSON.stringify(['self_use', 'feed_in', 'backup', 'peak_shaving']), `battery_modbus: H1 modes offered ${offered}`);
+  holding.writes.length = 0; // eslint-disable-line no-param-reassign
+  await device.setControl({ target_power_mode: 'feed_in' });
+  await device.setControl({ battery_min_soc: 0.2, battery_min_soc_ongrid: 0.3 });
+  const written = JSON.stringify(holding.writes);
+  check(written === JSON.stringify([[41000, 1], [41010, 100], [41011, 30], [41009, 20]]), `battery_modbus: H1 writes ${written}`);
+};
+
 /** An H1 G2 pairs on the H1 map (store `variant`) and reads its own registers, read only. */
 const h1Variant = async (port, holding) => {
   h1Model(holding, 'H1-5.0-E-G2');
@@ -644,7 +659,9 @@ const h1Variant = async (port, holding) => {
   holding.refused.add(37002);
   try {
     const expected = {
-      battery_modbus: { measure_power: -1000, measure_battery: 55, measure_voltage: 200 },
+      battery_modbus: {
+        measure_power: -1000, measure_battery: 55, measure_voltage: 200, target_power_mode: 'self_use', battery_min_soc: 0.1, battery_max_soc: 1,
+      },
       meter_modbus: { measure_power: -500, 'meter_power.imported': 70, 'meter_power.exported': 90 },
       inverter_modbus: { 'measure_power.dc_solar': 1500, 'measure_power.load': 1500, meter_power: 1234.5 },
     };
@@ -656,7 +673,8 @@ const h1Variant = async (port, holding) => {
       for (const [capability, value] of Object.entries(values)) {
         check(device.getCapabilityValue(capability) === value, `${id}: H1 ${capability} ${device.getCapabilityValue(capability)}, expected ${value}`);
       }
-      check(!device.hasCapability('target_power') && !device.hasCapability('battery_min_soc'), `${id}: H1 has controls`);
+      check(!device.hasCapability('target_power'), `${id}: H1 has target_power`);
+      if (id === 'battery_modbus') await h1BatteryControls(device, holding); // eslint-disable-line no-await-in-loop
       done(device);
     }
   } finally {
