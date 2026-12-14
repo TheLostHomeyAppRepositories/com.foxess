@@ -241,6 +241,8 @@ const serve = () => new Promise((resolve) => {
     const connection = holding.connections;
     socket.on('error', () => {});
     socket.on('data', (frame) => {
+      // `onlyUnit`: another unit id gets no answer, as an H1 that answers 247 alone (assumed)
+      if (holding.onlyUnit && frame.readUInt8(6) !== holding.onlyUnit) return;
       const fc = frame.readUInt8(7);
       const address = frame.readUInt16BE(8);
       if (fc === 0x06 || fc === 0x10) {
@@ -657,6 +659,7 @@ const h1Variant = async (port, holding) => {
   h1Model(holding, 'H1-5.0-E-G2');
   Object.assign(holding, H1_REGISTERS);
   holding.refused.add(37002);
+  holding.onlyUnit = 247; // eslint-disable-line no-param-reassign
   try {
     const expected = {
       battery_modbus: {
@@ -669,6 +672,7 @@ const h1Variant = async (port, holding) => {
       const { device } = await pairDevice(id, port); // eslint-disable-line no-await-in-loop
       check(device?.getStoreValue('variant') === 'h1', `${id}: H1 paired as ${device?.getStoreValue('variant')}`);
       if (!device) continue;
+      check(device.getSetting('unitId') === 247, `${id}: H1 paired at unit id ${device.getSetting('unitId')}`);
       await device.poll(); // eslint-disable-line no-await-in-loop
       for (const [capability, value] of Object.entries(values)) {
         check(device.getCapabilityValue(capability) === value, `${id}: H1 ${capability} ${device.getCapabilityValue(capability)}, expected ${value}`);
@@ -680,6 +684,7 @@ const h1Variant = async (port, holding) => {
   } finally {
     for (const address of [...Object.keys(H1_REGISTERS), ...Array.from({ length: 16 }, (_, i) => 30000 + i)]) delete holding[address]; // eslint-disable-line no-param-reassign
     holding.refused.delete(37002);
+    holding.onlyUnit = 0; // eslint-disable-line no-param-reassign
   }
 };
 
