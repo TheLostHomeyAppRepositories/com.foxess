@@ -16,5 +16,8 @@
   },
   "2.0.1": {
     "en": "Fixed charging the battery from Homey. Battery energy in the Energy tab no longer jumps. Clearer message when the FoxESS cloud is not reachable. Minor other fixes and improvements."
+  },
+  "2.1.0": {
+    "en": "Added local Modbus support for the FoxESS H1 G2, with work mode and SoC limits. An inverter asleep at night now stays available. A warning shows when part of a Modbus device no longer answers. Minor other fixes and improvements."
   }
 }
