@@ -90,7 +90,7 @@ module.exports = async (t) => {
   };
   const asleep = makeDevice(Inverter, { shown });
   asleep.dev.lastPoll = Date.now() - 2 * HOUR;
-  asleep.dev.markStale(new Error('Fox ESS API error (errno 41203)'));
+  asleep.dev.markStale(Object.assign(new Error('Fox ESS API error (errno 41203)'), { errno: 41203 }));
   t.eq(asleep.unavailable.length, 0, 'an inverter silent at 10 W stays available');
   t.eq(JSON.stringify(shown), JSON.stringify({
     measure_power: 0, 'measure_power.pv1': 0, 'measure_voltage.pv1': null, meter_power: 100, running_state: 'standby',
@@ -104,6 +104,21 @@ module.exports = async (t) => {
   asleep.dev.lastPoll = Date.now() - 25 * HOUR;
   asleep.dev.markStale();
   t.eq(asleep.unavailable.length, 2, 'asleep for over a day: unavailable');
+  for (const [error, label] of [
+    [new Error('Fox ESS HTTP 401 Unauthorized'), 'an HTTP error'],
+    [Object.assign(new Error('timed out'), { name: 'TimeoutError' }), 'a timeout'],
+    [new Error('Fox ESS rate limit reached'), 'the rate limit'],
+    [Object.assign(new Error('illegal signature (errno 40256)'), { errno: 40256 }), 'a 40xxx errno'],
+  ]) {
+    const quiet = makeDevice(Inverter, { shown: { measure_power: 10 } });
+    quiet.dev.lastPoll = Date.now() - 2 * HOUR;
+    quiet.dev.markStale(error);
+    t.eq(quiet.unavailable.join(), 'errors.noUpdates', `${label} at 10 W is not sleep`);
+  }
+  const faulty = makeDevice(Inverter, { shown: { measure_power: 0, alarm_problem: true, running_state: 'fault' } });
+  faulty.dev.lastPoll = Date.now() - 2 * HOUR;
+  faulty.dev.markStale();
+  t.eq(faulty.unavailable.join(), 'errors.noUpdates', 'an inverter with a fault is not asleep');
   const producing = makeDevice(Inverter, { shown: { measure_power: 2000 } });
   producing.dev.lastPoll = Date.now() - 2 * HOUR;
   producing.dev.markStale();

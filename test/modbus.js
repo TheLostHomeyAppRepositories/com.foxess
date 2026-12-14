@@ -186,7 +186,9 @@ class Device extends SimpleClass {
     this.warning = message;
   }
 
-  registerMultipleCapabilityListener() {}
+  registerMultipleCapabilityListener(capabilities, listener) {
+    this.listeners = [...(this.listeners || []), { capabilities, listener }];
+  }
 
   registerCapabilityListener() {}
 
@@ -654,12 +656,24 @@ const h1BatteryControls = async (device, holding) => {
   check(written === JSON.stringify([[41000, 1], [41010, 100], [41011, 30], [41009, 20]]), `battery_modbus: H1 writes ${written}`);
 };
 
-/** An H1 G2 pairs on the H1 map (store `variant`) and reads its own registers, read only. */
-const h1Variant = async (port, holding) => {
+/** The server answers as an H1 G2 at unit id 247. */
+const serveH1 = (holding) => {
   h1Model(holding, 'H1-5.0-E-G2');
   Object.assign(holding, H1_REGISTERS);
   holding.refused.add(37002);
   holding.onlyUnit = 247; // eslint-disable-line no-param-reassign
+};
+
+/** The server answers as the vision again. */
+const serveVision = (holding) => {
+  for (const address of [...Object.keys(H1_REGISTERS), ...Array.from({ length: 16 }, (_, i) => 30000 + i)]) delete holding[address]; // eslint-disable-line no-param-reassign
+  holding.refused.delete(37002);
+  holding.onlyUnit = 0; // eslint-disable-line no-param-reassign
+};
+
+/** An H1 G2 pairs on the H1 map (store `variant`) and reads its own registers, read only. */
+const h1Variant = async (port, holding) => {
+  serveH1(holding);
   try {
     const expected = {
       battery_modbus: {
@@ -679,19 +693,141 @@ const h1Variant = async (port, holding) => {
       }
       check(!device.hasCapability('target_power'), `${id}: H1 has target_power`);
       if (id === 'battery_modbus') await h1BatteryControls(device, holding); // eslint-disable-line no-await-in-loop
+      if (id === 'meter_modbus') check(device.detectionDone && device.detected.phases === '1', `meter_modbus: H1 detection ${device.detectionDone} ${JSON.stringify(device.detected)}`);
       done(device);
     }
   } finally {
-    for (const address of [...Object.keys(H1_REGISTERS), ...Array.from({ length: 16 }, (_, i) => 30000 + i)]) delete holding[address]; // eslint-disable-line no-param-reassign
-    holding.refused.delete(37002);
-    holding.onlyUnit = 0; // eslint-disable-line no-param-reassign
+    serveVision(holding);
   }
+};
+
+/** A repair onto an H1 rebuilds the capabilities and options; the listeners run the H1's controls. */
+const repairToH1 = async (port, holding) => {
+  const { driver, device } = await pairDevice('battery_modbus', port);
+  check(device.hasCapability('target_power'), 'battery_modbus: vision paired without target_power');
+  serveH1(holding);
+  try {
+    // the migration's settle pauses
+    const { setTimeout: stub } = homey;
+    homey.setTimeout = (fn) => setImmediate(fn);
+    await driver.moveDevice(device, { host: '127.0.0.1', port, unitId: 1 }, null).finally(() => {
+      homey.setTimeout = stub;
+    });
+    check(device.getStoreValue('variant') === 'h1', `battery_modbus: repaired as ${device.getStoreValue('variant')}`);
+    check(!device.hasCapability('target_power'), 'battery_modbus: target_power kept after a repair onto an H1');
+    const offered = device.options?.target_power_mode?.values?.map(({ id }) => id);
+    check(JSON.stringify(offered) === JSON.stringify(['self_use', 'feed_in', 'backup', 'peak_shaving']), `battery_modbus: modes after a repair onto an H1 ${offered}`);
+    const { listener } = device.listeners.find(({ capabilities }) => capabilities.includes('target_power_mode'));
+    holding.writes.length = 0; // eslint-disable-line no-param-reassign
+    await listener({ target_power_mode: 'feed_in' }, {});
+    check(JSON.stringify(holding.writes) === JSON.stringify([[41000, 1]]), `battery_modbus: mode after a repair onto an H1 wrote ${JSON.stringify(holding.writes)}`);
+  } finally {
+    serveVision(holding);
+    done(device);
+  }
+};
+
+/** Polls that read nothing, as a unit that is off. */
+const failPolls = async (device, count) => {
+  const read = device.readBlocks;
+  device.readBlocks = async () => new Map(); // eslint-disable-line no-param-reassign
+  for (let i = 0; i < count; i += 1) await device.poll(); // eslint-disable-line no-await-in-loop
+  device.readBlocks = read; // eslint-disable-line no-param-reassign
+};
+
+/** A good poll, then the values the unit showed before it went quiet. */
+const wake = async (device, values, detected = {}) => {
+  await device.poll();
+  Object.assign(device.values, values);
+  device.store.detected = { ...device.detected, ...detected }; // eslint-disable-line no-param-reassign
+  device.problems.length = 0; // eslint-disable-line no-param-reassign
+};
+
+/** An inverter gone quiet at (next to) 0 W stays available for a day, also across a restart; not with power, a fault or a battery. */
+const sleepingInverter = async (port) => {
+  const { device } = await pairDevice('inverter_modbus', port);
+  const quiet = { measure_power: 10, alarm_problem: false };
+  await wake(device, quiet, { hasBattery: false });
+  await failPolls(device, 3);
+  check(device.getAvailable(), `inverter_modbus: asleep went unavailable (${device.problems.join('; ')})`);
+  check(device.getCapabilityValue('measure_power') === 0, `inverter_modbus: asleep shows ${device.getCapabilityValue('measure_power')} W`);
+  const { since } = device.getStoreValue('outage') || {};
+  check(device.getStoreValue('outage')?.asleep, 'inverter_modbus: night not stored');
+
+  // a restart: the stored night goes on, not a new one
+  device.failures = 0;
+  device.outage = undefined;
+  await failPolls(device, 3);
+  check(device.getAvailable() && device.outage?.since === since, `inverter_modbus: night after a restart ${JSON.stringify(device.outage)}, was ${since}`);
+
+  device.outage.since = Date.now() - 25 * 60 * 60 * 1000;
+  await failPolls(device, 1);
+  check(!device.getAvailable(), 'inverter_modbus: asleep over a day stays available');
+  await wake(device, quiet);
+  check(device.getAvailable() && !device.getStoreValue('outage'), 'inverter_modbus: not back after a good poll');
+
+  for (const [values, detected, label] of [
+    [{ measure_power: 2000 }, {}, 'producing'],
+    [{ alarm_problem: true }, {}, 'with a fault'],
+    [{}, { hasBattery: true }, 'with a battery'],
+  ]) {
+    await wake(device, { ...quiet, ...values }, { hasBattery: false, ...detected }); // eslint-disable-line no-await-in-loop
+    await failPolls(device, 3); // eslint-disable-line no-await-in-loop
+    check(!device.getAvailable(), `inverter_modbus: gone ${label} stays available`);
+  }
+  done(device);
+};
+
+/** An H1's meter, read through its inverter, sleeps with it. */
+const meterSleepsWithInverter = async (port, holding) => {
+  serveH1(holding);
+  const { device: inverter } = await pairDevice('inverter_modbus', port);
+  const { device: meter } = await pairDevice('meter_modbus', port);
+  homey.drivers = { getDriver: (id) => ({ getDevices: () => ({ inverter_modbus: [inverter], meter_modbus: [meter] })[id] || [] }) };
+  try {
+    await wake(inverter, { measure_power: 0, alarm_problem: false }, { hasBattery: false });
+    await wake(meter, {});
+    await failPolls(meter, 3);
+    check(meter.getAvailable(), `meter_modbus: unavailable while its inverter sleeps (${meter.problems.join('; ')})`);
+    check(meter.getCapabilityValue('measure_power') === null, `meter_modbus: asleep shows ${meter.getCapabilityValue('measure_power')} W`);
+    await wake(inverter, {}, { hasBattery: true });
+    await wake(meter, {});
+    await failPolls(meter, 3);
+    check(!meter.getAvailable(), 'meter_modbus: available while its inverter (with a battery) is gone');
+  } finally {
+    delete homey.drivers;
+    serveVision(holding);
+    done(inverter);
+    done(meter);
+  }
+};
+
+/** An optional block is dropped when refused, only paused when it times out. */
+const optionalBlockPause = async (port) => {
+  const { device } = await pairDevice('battery_modbus', port);
+  const ModbusException = require('../lib/ModbusException'); // eslint-disable-line global-require
+  const blocks = [{ start: 1, count: 1 }, { start: 2, count: 1, optional: true }, { start: 3, count: 1, optional: true }]
+    .map((block) => ({ ...block, failures: 0 }));
+  const { client } = device;
+  device.client = {
+    readRegisters: async (start, count) => {
+      if (start === 2) throw new ModbusException(2);
+      if (start === 3) throw Error('Timeout');
+      return Buffer.alloc(count * 2);
+    },
+  };
+  for (let i = 0; i < 3; i += 1) await device.readBlocks(blocks); // eslint-disable-line no-await-in-loop
+  device.client = client;
+  check(blocks[1].disabled, 'battery_modbus: a refused optional block is still read');
+  check(!blocks[2].disabled && blocks[2].pausedUntil > Date.now(), `battery_modbus: a timed-out optional block ${JSON.stringify(blocks[2])}`);
+  done(device);
 };
 
 const reviewFixes = async () => {
   const { server, holding, port } = await serve();
   const scenarios = [externalForceMode, watchdogLapse, keepAliveQueue, solarSide, repairFailure, pairedBySerial,
-    announcedUnitId, settingsRollback, identityBackoff, rebaseFromShown, refusedBlockWarning, refusedOnConnection, h1Variant];
+    announcedUnitId, settingsRollback, identityBackoff, rebaseFromShown, refusedBlockWarning, refusedOnConnection, h1Variant,
+    repairToH1, sleepingInverter, meterSleepsWithInverter, optionalBlockPause];
   try {
     for (const scenario of scenarios) {
       // eslint-disable-next-line no-await-in-loop
