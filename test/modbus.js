@@ -598,10 +598,77 @@ const refusedOnConnection = async (port, holding) => {
   done(device);
 };
 
+/** Registers of an H1-5.0-E-G2 with a battery discharging 1000 W and 500 W export; 37002 never answers. */
+const H1_REGISTERS = {
+  31006: 2300,
+  31008: 2000,
+  31009: 5000,
+  31014: 500,
+  31016: 1500,
+  31018: 350,
+  31020: 2000,
+  31021: 50,
+  31022: 1000,
+  31023: 250,
+  31024: 55,
+  32000: 0,
+  32001: 12345,
+  32002: 87,
+  32003: 0,
+  32004: 500,
+  32006: 0,
+  32007: 400,
+  32009: 0,
+  32010: 900,
+  32012: 0,
+  32013: 700,
+  39063: 4,
+  39064: 0,
+  39065: 0,
+  39066: 0,
+  39067: 0,
+  39068: 0,
+  39069: 0,
+  39280: 1500,
+  39282: 0,
+};
+const h1Model = (holding, model) => {
+  const text = model.padEnd(32, '\0');
+  for (let i = 0; i < 16; i += 1) holding[30000 + i] = text.charCodeAt(2 * i) * 256 + text.charCodeAt(2 * i + 1); // eslint-disable-line no-param-reassign
+};
+
+/** An H1 G2 pairs on the H1 map (store `variant`) and reads its own registers, read only. */
+const h1Variant = async (port, holding) => {
+  h1Model(holding, 'H1-5.0-E-G2');
+  Object.assign(holding, H1_REGISTERS);
+  holding.refused.add(37002);
+  try {
+    const expected = {
+      battery_modbus: { measure_power: -1000, measure_battery: 55, measure_voltage: 200 },
+      meter_modbus: { measure_power: -500, 'meter_power.imported': 70, 'meter_power.exported': 90 },
+      inverter_modbus: { 'measure_power.dc_solar': 1500, 'measure_power.load': 1500, meter_power: 1234.5 },
+    };
+    for (const [id, values] of Object.entries(expected)) {
+      const { device } = await pairDevice(id, port); // eslint-disable-line no-await-in-loop
+      check(device?.getStoreValue('variant') === 'h1', `${id}: H1 paired as ${device?.getStoreValue('variant')}`);
+      if (!device) continue;
+      await device.poll(); // eslint-disable-line no-await-in-loop
+      for (const [capability, value] of Object.entries(values)) {
+        check(device.getCapabilityValue(capability) === value, `${id}: H1 ${capability} ${device.getCapabilityValue(capability)}, expected ${value}`);
+      }
+      check(!device.hasCapability('target_power') && !device.hasCapability('battery_min_soc'), `${id}: H1 has controls`);
+      done(device);
+    }
+  } finally {
+    for (const address of [...Object.keys(H1_REGISTERS), ...Array.from({ length: 16 }, (_, i) => 30000 + i)]) delete holding[address]; // eslint-disable-line no-param-reassign
+    holding.refused.delete(37002);
+  }
+};
+
 const reviewFixes = async () => {
   const { server, holding, port } = await serve();
   const scenarios = [externalForceMode, watchdogLapse, keepAliveQueue, solarSide, repairFailure, pairedBySerial,
-    announcedUnitId, settingsRollback, identityBackoff, rebaseFromShown, refusedBlockWarning, refusedOnConnection];
+    announcedUnitId, settingsRollback, identityBackoff, rebaseFromShown, refusedBlockWarning, refusedOnConnection, h1Variant];
   try {
     for (const scenario of scenarios) {
       // eslint-disable-next-line no-await-in-loop
