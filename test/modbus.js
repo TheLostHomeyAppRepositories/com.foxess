@@ -229,11 +229,16 @@ const word = (address) => FIXED[address] ?? (address * 37) % 400;
 
 /**
  * Answers 0x03 from `holding` (else word()); 0x06 and 0x10 write into it and are logged in `writes`.
- * A read starting at an address in `refused` gets exception 0x02.
+ * A read starting at an address in `refused` gets exception 0x02, as does one at
+ * `staleAddress` on the connection numbered `staleConnection`.
  */
 const serve = () => new Promise((resolve) => {
-  const holding = { writes: [], refused: new Set() };
+  const holding = {
+    writes: [], refused: new Set(), connections: 0, staleConnection: 0, staleAddress: null,
+  };
   const server = net.createServer((socket) => {
+    holding.connections += 1;
+    const connection = holding.connections;
     socket.on('error', () => {});
     socket.on('data', (frame) => {
       const fc = frame.readUInt8(7);
@@ -250,7 +255,7 @@ const serve = () => new Promise((resolve) => {
         socket.write(reply);
         return;
       }
-      if (holding.refused.has(address)) {
+      if (holding.refused.has(address) || (connection === holding.staleConnection && address === holding.staleAddress)) {
         const reply = Buffer.from(frame.subarray(0, 9));
         reply.writeUInt16BE(3, 4);
         reply.writeUInt8(0x83, 7);
@@ -580,10 +585,23 @@ const refusedBlockWarning = async (port, holding) => {
   done(device);
 };
 
+/** A block that read before and is now refused on this connection only: read again on a new one (A011KS1, fw 1.04). */
+const refusedOnConnection = async (port, holding) => {
+  const { device } = await pairDevice('charger_modbus', port);
+  holding.staleConnection = holding.connections;
+  holding.staleAddress = 0x1000;
+  await device.poll();
+  await device.poll();
+  check(holding.connections > holding.staleConnection, 'charger_modbus: no new connection after a refused block');
+  check(device.blocks.find((block) => block.start === 0x1000).failures === 0, 'charger_modbus: block at 4096 not read on the new connection');
+  holding.staleConnection = 0;
+  done(device);
+};
+
 const reviewFixes = async () => {
   const { server, holding, port } = await serve();
   const scenarios = [externalForceMode, watchdogLapse, keepAliveQueue, solarSide, repairFailure, pairedBySerial,
-    announcedUnitId, settingsRollback, identityBackoff, rebaseFromShown, refusedBlockWarning];
+    announcedUnitId, settingsRollback, identityBackoff, rebaseFromShown, refusedBlockWarning, refusedOnConnection];
   try {
     for (const scenario of scenarios) {
       // eslint-disable-next-line no-await-in-loop
