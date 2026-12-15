@@ -645,14 +645,30 @@ const h1Model = (holding, model) => {
   for (let i = 0; i < 16; i += 1) holding[30000 + i] = text.charCodeAt(2 * i) * 256 + text.charCodeAt(2 * i + 1); // eslint-disable-line no-param-reassign
 };
 
-/** Work mode at 41000 in H1 codes, the SoC window at 41009-41011, only the H1's modes offered. */
+/**
+ * Work mode at 41000 in H1 codes, the SoC window at 41009-41011, only the H1's modes offered.
+ * Remote control: 44002 = PV (1500) - target + correction toward the battery (1000 W discharging).
+ */
 const h1BatteryControls = async (device, holding) => {
-  const offered = device.options?.target_power_mode?.values?.map(({ id }) => id);
-  check(JSON.stringify(offered) === JSON.stringify(['homey', 'self_use', 'feed_in', 'backup', 'peak_shaving']), `battery_modbus: H1 modes offered ${offered}`);
+  const offered = (device.options?.target_power_mode || device.driver.manifest.capabilitiesOptions.target_power_mode).values.map(({ id }) => id);
+  check(JSON.stringify(offered) === JSON.stringify(['homey', 'self_use', 'feed_in', 'backup', 'peak_shaving', 'force_charge', 'force_discharge']), `battery_modbus: H1 modes offered ${offered}`);
+  const range = device.options?.target_power;
+  check(range?.min === -5000 && range?.max === 5000, `battery_modbus: H1 target_power range ${JSON.stringify(range)}`);
   holding.writes.length = 0; // eslint-disable-line no-param-reassign
-  const refused = await device.setControl({ target_power_mode: 'homey' }).then(() => null, (error) => error);
-  check(refused?.refusal && holding.writes.length === 0, `battery_modbus: H1 'homey' refused ${refused?.message}`);
+  await device.setControl({ target_power: 1000 });
+  await device.keepAlive();
+  // correction 0.5 x (-1000 - 1000), capped at -1000: 1500 - 1000 - 1000
+  const steered = [[44002, 0x10000 - 500], [44001, 30], [44000, 1]];
+  check(JSON.stringify(holding.writes) === JSON.stringify([...steered, ...steered]), `battery_modbus: H1 homey writes ${JSON.stringify(holding.writes)}`);
+  check(device.getCapabilityValue('target_power_mode') === 'homey', `battery_modbus: H1 mode ${device.getCapabilityValue('target_power_mode')}`);
+  holding.writes.length = 0; // eslint-disable-line no-param-reassign
+  await device.setControl({ target_power_mode: 'force_discharge' });
+  // -5000 W: 1500 + 5000 - 1000, capped at the rated 5000
+  check(JSON.stringify(holding.writes[0]) === JSON.stringify([44002, 5000]), `battery_modbus: H1 force discharge ${JSON.stringify(holding.writes)}`);
+  holding.writes.length = 0; // eslint-disable-line no-param-reassign
   await device.setControl({ target_power_mode: 'feed_in' });
+  check(JSON.stringify(holding.writes.splice(0, 1)) === JSON.stringify([[44000, 0]]), `battery_modbus: H1 remote control off ${JSON.stringify(holding.writes)}`);
+  await device.keepAlive();
   await device.setControl({ battery_min_soc: 0.2, battery_min_soc_ongrid: 0.3 });
   const written = JSON.stringify(holding.writes);
   check(written === JSON.stringify([[41000, 1], [41010, 100], [41011, 30], [41009, 20]]), `battery_modbus: H1 writes ${written}`);
@@ -693,7 +709,7 @@ const h1Variant = async (port, holding) => {
       for (const [capability, value] of Object.entries(values)) {
         check(device.getCapabilityValue(capability) === value, `${id}: H1 ${capability} ${device.getCapabilityValue(capability)}, expected ${value}`);
       }
-      check(!device.hasCapability('target_power'), `${id}: H1 has target_power`);
+      check(device.hasCapability('target_power') === (id === 'battery_modbus'), `${id}: H1 target_power ${device.hasCapability('target_power')}`);
       if (id === 'battery_modbus') await h1BatteryControls(device, holding); // eslint-disable-line no-await-in-loop
       if (id === 'meter_modbus') check(device.detectionDone && device.detected.phases === '1', `meter_modbus: H1 detection ${device.detectionDone} ${JSON.stringify(device.detected)}`);
       done(device);
@@ -716,9 +732,10 @@ const repairToH1 = async (port, holding) => {
       homey.setTimeout = stub;
     });
     check(device.getStoreValue('variant') === 'h1', `battery_modbus: repaired as ${device.getStoreValue('variant')}`);
-    check(!device.hasCapability('target_power'), 'battery_modbus: target_power kept after a repair onto an H1');
-    const offered = device.options?.target_power_mode?.values?.map(({ id }) => id);
-    check(JSON.stringify(offered) === JSON.stringify(['homey', 'self_use', 'feed_in', 'backup', 'peak_shaving']), `battery_modbus: modes after a repair onto an H1 ${offered}`);
+    check(device.hasCapability('target_power'), 'battery_modbus: target_power dropped after a repair onto an H1');
+    const offered = (device.options?.target_power_mode || device.driver.manifest.capabilitiesOptions.target_power_mode).values.map(({ id }) => id);
+    const modes = ['homey', 'self_use', 'feed_in', 'backup', 'peak_shaving', 'force_charge', 'force_discharge'];
+    check(JSON.stringify(offered) === JSON.stringify(modes), `battery_modbus: modes after a repair onto an H1 ${offered}`);
     const { listener } = device.listeners.find(({ capabilities }) => capabilities.includes('target_power_mode'));
     holding.writes.length = 0; // eslint-disable-line no-param-reassign
     await listener({ target_power_mode: 'feed_in' }, {});
