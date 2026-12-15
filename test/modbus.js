@@ -648,8 +648,10 @@ const h1Model = (holding, model) => {
 /** Work mode at 41000 in H1 codes, the SoC window at 41009-41011, only the H1's modes offered. */
 const h1BatteryControls = async (device, holding) => {
   const offered = device.options?.target_power_mode?.values?.map(({ id }) => id);
-  check(JSON.stringify(offered) === JSON.stringify(['self_use', 'feed_in', 'backup', 'peak_shaving']), `battery_modbus: H1 modes offered ${offered}`);
+  check(JSON.stringify(offered) === JSON.stringify(['homey', 'self_use', 'feed_in', 'backup', 'peak_shaving']), `battery_modbus: H1 modes offered ${offered}`);
   holding.writes.length = 0; // eslint-disable-line no-param-reassign
+  const refused = await device.setControl({ target_power_mode: 'homey' }).then(() => null, (error) => error);
+  check(refused?.refusal && holding.writes.length === 0, `battery_modbus: H1 'homey' refused ${refused?.message}`);
   await device.setControl({ target_power_mode: 'feed_in' });
   await device.setControl({ battery_min_soc: 0.2, battery_min_soc_ongrid: 0.3 });
   const written = JSON.stringify(holding.writes);
@@ -716,7 +718,7 @@ const repairToH1 = async (port, holding) => {
     check(device.getStoreValue('variant') === 'h1', `battery_modbus: repaired as ${device.getStoreValue('variant')}`);
     check(!device.hasCapability('target_power'), 'battery_modbus: target_power kept after a repair onto an H1');
     const offered = device.options?.target_power_mode?.values?.map(({ id }) => id);
-    check(JSON.stringify(offered) === JSON.stringify(['self_use', 'feed_in', 'backup', 'peak_shaving']), `battery_modbus: modes after a repair onto an H1 ${offered}`);
+    check(JSON.stringify(offered) === JSON.stringify(['homey', 'self_use', 'feed_in', 'backup', 'peak_shaving']), `battery_modbus: modes after a repair onto an H1 ${offered}`);
     const { listener } = device.listeners.find(({ capabilities }) => capabilities.includes('target_power_mode'));
     holding.writes.length = 0; // eslint-disable-line no-param-reassign
     await listener({ target_power_mode: 'feed_in' }, {});
