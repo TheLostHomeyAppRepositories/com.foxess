@@ -661,6 +661,8 @@ const h1BatteryControls = async (device, holding) => {
   const steered = [[44002, 0x10000 - 500], [44001, 30], [44000, 1]];
   check(JSON.stringify(holding.writes) === JSON.stringify([...steered, ...steered]), `battery_modbus: H1 homey writes ${JSON.stringify(holding.writes)}`);
   check(device.getCapabilityValue('target_power_mode') === 'homey', `battery_modbus: H1 mode ${device.getCapabilityValue('target_power_mode')}`);
+  await device.poll();
+  check(device.getCapabilityValue('measure_power.target') === 1000, `battery_modbus: H1 own target ${device.getCapabilityValue('measure_power.target')}`);
   holding.writes.length = 0; // eslint-disable-line no-param-reassign
   await device.setControl({ target_power_mode: 'force_discharge' });
   // -5000 W: 1500 + 5000 - 1000, capped at the rated 5000
@@ -668,6 +670,13 @@ const h1BatteryControls = async (device, holding) => {
   holding.writes.length = 0; // eslint-disable-line no-param-reassign
   await device.setControl({ target_power_mode: 'feed_in' });
   check(JSON.stringify(holding.writes.splice(0, 1)) === JSON.stringify([[44000, 0]]), `battery_modbus: H1 remote control off ${JSON.stringify(holding.writes)}`);
+  await device.poll();
+  check(device.getCapabilityValue('measure_power.target') === null, `battery_modbus: H1 target while off ${device.getCapabilityValue('measure_power.target')}`);
+  // another writer importing 1000 W with 1500 W PV: the battery takes 2500 W
+  Object.assign(holding, { 44000: 1, 44002: 0x10000 - 1000 });
+  await device.poll();
+  check(device.getCapabilityValue('measure_power.target') === 2500, `battery_modbus: H1 other writer's target ${device.getCapabilityValue('measure_power.target')}`);
+  Object.assign(holding, { 44000: 0 });
   await device.keepAlive();
   await device.setControl({ battery_min_soc: 0.2, battery_min_soc_ongrid: 0.3 });
   const written = JSON.stringify(holding.writes);
