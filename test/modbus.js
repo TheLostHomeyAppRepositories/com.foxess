@@ -639,6 +639,8 @@ const H1_REGISTERS = {
   39069: 0,
   39280: 1500,
   39282: 0,
+  37619: 33,
+  37620: 32,
 };
 const h1Model = (holding, model) => {
   const text = model.padEnd(32, '\0');
@@ -704,7 +706,14 @@ const h1Variant = async (port, holding) => {
   try {
     const expected = {
       battery_modbus: {
-        measure_power: -1000, measure_battery: 55, measure_voltage: 200, target_power_mode: 'self_use', battery_min_soc: 0.1, battery_max_soc: 1,
+        measure_power: -1000,
+        measure_battery: 55,
+        measure_voltage: 200,
+        target_power_mode: 'self_use',
+        battery_min_soc: 0.1,
+        battery_max_soc: 1,
+        'measure_voltage.cell_min': 3.2,
+        'measure_voltage.cell_max': 3.3,
       },
       meter_modbus: { measure_power: -500, 'meter_power.imported': 70, 'meter_power.exported': 90 },
       inverter_modbus: { 'measure_power.dc_solar': 1500, 'measure_power.load': 1500, meter_power: 1234.5 },
